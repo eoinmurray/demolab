@@ -1,0 +1,94 @@
+{% macro prompt(label, text) %}
+<div class="prompt">
+  <div class="prompt-bar meta">
+    <span>{{ label }}</span>
+    <button type="button" hidden aria-label="Copy prompt for {{ label }}">Copy prompt</button>
+    <span role="status" class="visually-hidden"></span>
+  </div>
+  <p>{{ text }}</p>
+</div>
+{% endmacro %}
+<!doctype html>
+<html lang="en" style="{{ theme }}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="demolab-version" content="{{ version }}" />
+  <title>{{ title }}</title>
+  <meta name="description" content="{{ description }}" />
+  <link rel="icon" href="/design/favicon.svg" />
+  <link rel="stylesheet" href="/design/base.css" />
+<style>
+  body { width:min(90%, 54rem); margin:auto }
+  h1, h2, h3, p { margin:0 }
+  section { margin-bottom:clamp(2.5rem, 6vw, 4rem) }
+  h2 { font-size:1.75rem; margin-bottom:1.2rem; scroll-margin-top:1rem }
+  nav, footer, .prompt-bar { display:flex; align-items:center; gap:1.3rem }
+  nav, footer { flex-wrap:wrap; padding:1.2rem 0 }
+  nav { border-bottom:1px solid var(--rule) }
+  nav a { color:var(--ink); text-decoration:none }
+  .brand { margin-right:auto; font:bold 1.25rem var(--font-heading), serif }
+  .prompt { padding:1rem 1.35rem; background:color-mix(in srgb, var(--rule) 17%, var(--paper)); border-left:2px solid var(--red) }
+  .prompt-bar { justify-content:space-between; gap:.5rem; margin-bottom:.55rem; flex-wrap:wrap }
+  .prompt-bar span:first-child { font-weight:bold; color:var(--ink) }
+  .prompt p { line-height:1.5; user-select:text }
+  .prompt button { border-color:var(--red); color:var(--red); padding:.25rem .7rem }
+  .prompt button:hover { color:var(--paper); background:var(--red) }
+  .prompt { overflow-wrap:anywhere }
+  a:is(:hover, :focus-visible) { color:var(--blue) }
+  footer { border-top:1px solid var(--rule); margin-bottom:1.5rem }
+  footer span { margin-right:auto }
+  @media (max-width:760px) {
+    nav, footer { gap:.7rem 1rem }
+    .brand { width:100% }
+    .prompt { padding:.9rem }
+    .prompt p { font-size:.95rem }
+    footer span { width:100% }
+  }
+  @media print { .prompt button, nav { display:none } }
+  {% block styles %}{% endblock %}
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <nav class="meta" aria-label="Main">
+    <a class="brand" href="/">Demolab</a>
+    <a href="/#templates">Templates</a>
+    <a href="{{ repo }}">Demolab on GitHub ↗</a>
+  </nav>
+  <main id="content">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="meta">
+    <span>Demolab v{{ version }} · <a href="{{ repo }}">Source</a></span>
+    <a href="/AGENTS.md">Agent instructions</a>
+    <a href="{{ repo }}/blob/main/LICENSE">MIT licence</a>
+    <a href="{{ repo }}/issues">Report an issue</a>
+  </footer>
+<script>
+  for (const prompt of document.querySelectorAll('.prompt')) {
+    const button = prompt.querySelector('button');
+    const content = prompt.querySelector('p');
+    const status = prompt.querySelector('[role=status]');
+    let reset;
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      clearTimeout(reset);
+      try {
+        await navigator.clipboard.writeText(content.textContent);
+        button.textContent = 'Copied';
+        status.textContent = 'Prompt copied to clipboard.';
+      } catch {
+        window.getSelection()?.selectAllChildren(content);
+        button.textContent = 'Copy manually';
+        status.textContent = 'Use your device’s copy command to copy the selected prompt.';
+      }
+      reset = window.setTimeout(() => {
+        button.textContent = 'Copy prompt';
+        status.textContent = '';
+      }, 3500);
+    });
+  }
+</script>
+</body>
+</html>

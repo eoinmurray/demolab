@@ -1,9 +1,9 @@
 # Publishing
 
-Use this target to index selected HTML articles and slide decks, develop the
-homepage with Bun/Astro components on port 3000, and build a static GitHub Pages
+Use this target to index selected HTML articles, blog posts and slide decks, develop the
+homepage with Python and Jinja2 on port 3000, and build a static GitHub Pages
 publication. Python validates the YAML and prepares portable report exports;
-Astro owns the homepage markup and styling. Publishing never simulates experiments,
+Jinja2 renders the project’s HTML template. Publishing never simulates experiments,
 analyses data, regenerates figures or reads scientific run folders.
 
 Read the shared [ownership contract](../README.md#ownership-and-independence) and
@@ -46,14 +46,14 @@ reports:
 1. `schema_version` versions the configuration structure; it is independent of
    `demolab/VERSION`, which versions Demolab’s implementation and conventions.
 2. Each report needs a unique lowercase URL slug in id, a source path, and format
-   article or slides. Set publish: true to include it; omitted/false means excluded.
+   article, blog or slides. Set publish: true to include it; omitted/false means excluded.
    Draft entries may point to folders that do not exist yet. The builder does not
    scan the repository or publish new reports implicitly.
 3. Title and description are optional per report. Missing values use the HTML
    title and description. This overrides only the catalogue entry, not report prose.
 4. A report lives at `/<id>/` under the configured base path. For example,
    open [exp183](http://localhost:3000/exp183) in development or preview.
-   The IDs `assets` and `cname` are reserved for catalogue files. The catalogue lists articles and
+   The IDs `assets` and `cname` are reserved for catalogue files. The catalogue lists articles, blog posts and
    decks together. The starter shows the date below each linked title.
    Use YYYY-MM-DD or YYYY-MM. Entries are newest first,
    with undated entries last. Missing dates show “Undated”, never a file modification
@@ -81,45 +81,31 @@ uses static HTML refresh pages with ordinary fallback links.
 ## Develop, build and preview
 
 ```sh
-bun install --cwd demolab/publishing --frozen-lockfile
-bun run --cwd demolab/publishing dev
-bun run --cwd demolab/publishing build
-bun run --cwd demolab/publishing preview
+uv run --locked --project demolab/publishing demolab/publishing/serve.py dev
+uv run --locked --project demolab/publishing demolab/publishing/build.py
+uv run --locked --project demolab/publishing demolab/publishing/serve.py preview
 ```
 
-The publisher reuses one Git-ignored `.build/` directory beside `demolab.yaml`.
-Development reads `.build/dev/` while running. Preview serves the static export in `.build/site/`. Builds use `.build/staging/`
-under a writer lock. Stop the servers before clearing `.build/`.
+Dev serves the selected reports directly from their authoring directories at
+<http://localhost:3000/>. It renders the catalogue in a private temporary directory.
+The loopback server polls watched files and reloads open browser tabs after edits.
+Changing the YAML, homepage, public assets or report files refreshes the catalogue.
+Invalid configuration leaves the last valid route table in place.
+Restart the server after changing the port and navigate to the new URL after
+changing the base path.
 
-Dev serves selected reports directly from their configured authoring directories at
-<http://localhost:3000/>. HTML, styles and figures are read fresh on every request;
-report edits automatically reload the browser, preserving slide hashes. No export
-or rebuild is required. Homepage components also hot-reload. Edit the configured homepage and its public assets directly.
-Restart dev when changing the homepage directory.
+Build stages the site under `.build/staging/` with a writer lock. It validates
+the assembled files before replacing the output (default `.build/site/`).
+Preview builds first and serves those static files without reload scripts.
+Use `--config /absolute/path/to/demolab.yaml` on any command, `--port N` on
+dev or preview, and `--no-build` on preview to inspect an existing build.
+Stop either local server with Ctrl-C. Deploy the static directory only.
 
-Build exports the selected reports, renders the Astro homepage and replaces the
-owned output only after success. Preview builds first and serves that exact static
-output through Vite, without development tooling. Production output has no Astro
-server or client-side framework dependency. Scoped component styles are inlined so
-catalogue links and styles remain portable under a Pages prefix or after relocation.
-
-Use `--config /absolute/path/to/demolab.yaml` with any command, `--port N` on dev or
-preview, or `--no-build` on preview to inspect an existing matching build. Stop dev
-or preview with Ctrl-C. The wrapper keeps the prepared assets for the full server
-lifetime and removes its temporary directory on exit.
-
-Saving `demolab.yaml` refreshes the catalogue, report routes and open browser tabs.
-Invalid edits leave the last valid catalogue running and log the error in the terminal.
-Restart dev to change the server port or base path. To refresh catalogue metadata
-derived from a report’s HTML title, save the YAML again.
-Report HTML/assets edits appear live without restarting. For a /pinglab/ prefix,
-open /pinglab/ locally. Development prepares [report figures](../tools/README.md#report-figures)
-at startup and refreshes the cached HTML when report files change. Static
-exports apply the same rules. Development exposes only selected reports' index.html,
-assets/ and optional figures.py as plain text; paths outside those reports are
-not served. Private source-directory mappings stay outside the public directory.
-Build and preview still use exported snapshots; rebuild those to update them.
-The static production package contains only the generated site and no reload client.
+Development prepares [report figures](../tools/README.md#report-figures)
+on first request and invalidates the cache after edits. Static exports apply
+the same rules. Development exposes only selected reports’ index.html,
+assets/ and optional figures.py as plain text. Private source-directory
+mappings stay outside the public directory.
 
 ```text
 .build/site/
@@ -140,7 +126,7 @@ The static production package contains only the generated site and no reload cli
    homepage identifies the publisher's version separately. No scientific evidence
    is substituted or regenerated during publication.
 3. Relative links work at the domain root, under a repository prefix and after
-   relocation. The static catalogue needs no Astro server, client-side JavaScript
+   relocation. The static catalogue needs no application server, client-side JavaScript
    framework or remote font service; slide navigation still uses each deck's bundled JavaScript.
 4. Builds are staged under a local writer lock. Failure leaves the previous output
    unchanged. A successful build replaces only an empty directory or a publication
@@ -155,13 +141,17 @@ The static production package contains only the generated site and no reload cli
 Copy [the workflow](workflows/reports-pages.yml) into the repository's
 .github/workflows directory. The repository owns this copy. Select GitHub
 Actions in Pages settings and configure the custom domain and HTTPS there.
+In managed projects the workflow restores the latest stable release into
+`.demolab/` and checks its SHA-256 digest. A rebuild of an older project
+revision therefore uses the current publisher. Vendored projects keep using
+their checked-in copy.
 
 1. Pushes to main validate and build the checked-in site. Each successful
    run retains its Pages artifact for seven days. No push deploys.
 2. Run “Publish report catalogue” manually on main to rebuild and deploy
    that run's verified artifact. The deployment job alone can write Pages.
    Configure required reviewers on github-pages for additional approval.
-3. For rollback supply a full prior main SHA that already supports this
+3. For rollback supply a full prior main SHA compatible with this Python
    publisher. The job checks ancestry and builds that revision. Keep a
    separate backup for the pre-migration site. Disable any competing Pages
    workflow before cutover.
@@ -169,13 +159,9 @@ Actions in Pages settings and configure the custom domain and HTTPS there.
 ## Verification
 
 ```sh
-bun run --cwd demolab/publishing test
+uv run --locked --project demolab/publishing python -m unittest discover -s demolab/publishing
 ```
 
-Tests build the real Astro components and cover both report formats, excluded
+Tests build the real Jinja2 templates and cover all three report formats, excluded
 drafts, pinned versions, safe configuration, failed rebuilds, stale-file removal
 and subpath-safe static links. Inspect the rendered catalogue and open the exported reports before publishing.
-
-The previous Python build.py command remains a compatibility entry point into the
-same Astro build pipeline. serve.py delegates to Bun/Vite preview; it no longer
-implements a Python HTTP server. New authoring workflows should use the Bun commands.

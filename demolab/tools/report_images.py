@@ -130,6 +130,8 @@ class ReportImages(HTMLParser):
 def prepare_report_images(root: Path, html: str) -> str:
     slides = (root / "assets/slides.css").is_file()
     css = root / ("assets/slides.css" if slides else "assets/article.css")
+    if not slides and (root / "assets/blog.css").is_file():
+        css = root / "assets/blog.css"
     if (
         not css.is_file()
         or not css.resolve().is_relative_to(root.resolve())
@@ -143,7 +145,7 @@ def prepare_report_images(root: Path, html: str) -> str:
         html = html[:start] + replacement + html[end:]
     # Older pinned styles shrink unloaded images to zero despite HTML dimensions.
     if (
-        not slides
+        css.name == "article.css"
         and parser.edits
         and 'img[loading="lazy"]' not in css.read_text(encoding="utf-8")
     ):

@@ -1,11 +1,9 @@
-"""Prepare portable reports and build their homepage through Bun/Astro."""
+"""Prepare portable reports and build their homepage through Jinja2."""
 
 import argparse
 import fcntl
 import json
-import os
 import shutil
-import subprocess
 import sys
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -13,6 +11,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 from config import default_config, load_config
+from homepage import render_homepage
 from validate_site import validate_site
 
 DEMOLAB_ROOT = Path(__file__).resolve().parents[1]
@@ -29,12 +28,15 @@ class Metadata(HTMLParser):
         self.title = []
         self.description = ""
         self.slides = 0
+        self.prose_format = "article"
         self.version = ""
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         if tag == "title":
             self.in_title = True
+        if tag == "body" and attrs.get("data-format") == "blog":
+            self.prose_format = "blog"
         if tag == "section" and "slide" in attrs.get("class", "").split():
             self.slides += 1
         if tag == "meta" and attrs.get("name") == "description":
@@ -113,7 +115,7 @@ def describe(config):
 
 
 def prepare(config, directory, *, live=False):
-    """Export reports and public metadata; HTML rendering belongs to Astro."""
+    """Prepare the homepage, public metadata and selected reports."""
     directory = Path(directory).resolve()
     if any(
         directory.is_relative_to(report.source)
@@ -132,7 +134,7 @@ def prepare(config, directory, *, live=False):
     for report in config.reports:
         metadata = Metadata()
         metadata.feed((report.source / "index.html").read_text(encoding="utf-8"))
-        actual_format = "slides" if metadata.slides else "article"
+        actual_format = "slides" if metadata.slides else metadata.prose_format
         if actual_format != report.format:
             raise ValueError(f"Report format disagrees with HTML: {report.id}")
         if not live:
@@ -173,7 +175,6 @@ def prepare(config, directory, *, live=False):
             f'<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url={href}">'
             f'<title>Moved</title><a style="color:{link_color}" href="{href}">Open report</a>'
         )
-    (directory / "homepage.json").write_text(json.dumps({"root": str(config.homepage)}))
     (public / ".nojekyll").touch()
     if config.custom_domain:
         (public / "CNAME").write_text(config.custom_domain + "\n")
@@ -195,6 +196,7 @@ def prepare(config, directory, *, live=False):
     )
     if config.profile:
         receipt["profile"] = config.profile
+    (public / "index.html").write_text(render_homepage(config.homepage, receipt), encoding="utf-8")
     data = json.dumps(receipt, indent=2, ensure_ascii=False) + "\n"
     (public / "publication.json").write_text(data)
     (directory / "catalogue.json").write_text(data)
@@ -207,31 +209,13 @@ def prepare(config, directory, *, live=False):
 
 
 def build(config):
-    """Build through Astro; preserve the last good publication on any failure."""
+    """Render the homepage; preserve the last good publication on any failure."""
     with build_lock(config):
         config.output.parent.mkdir(parents=True, exist_ok=True)
         with staging_directory(config) as stage:
             check_output(config.output)
-            work = stage / "astro"
-            receipt = prepare(config, work)
-            astro = Path(__file__).parent / "node_modules/astro/bin/astro.mjs"
-            if not astro.is_file():
-                raise ValueError(
-                    "Install the homepage dependencies first: bun install --cwd demolab/publishing"
-                )
-            subprocess.run(
-                ["bun", "--bun", str(astro.resolve()), "build"],
-                cwd=Path(__file__).parent,
-                env={
-                    **os.environ,
-                    "PUBLICATION_STAGE": str(work),
-                    "ASTRO_TELEMETRY_DISABLED": "1",
-                },
-                check=True,
-            )
-            staging = work / "site"
-            if not (staging / "index.html").is_file():
-                raise ValueError("Astro did not produce the catalogue homepage")
+            receipt = prepare(config, stage / "render")
+            staging = stage / "render" / "public"
             validate_site(staging, config)
             previous = stage / "previous"
             if config.output.exists():
@@ -255,7 +239,7 @@ def main():
         help="Print resolved publishing options as JSON",
     )
     mode.add_argument(
-        "--prepare", type=Path, help="Prepare report assets and metadata for Astro"
+        "--prepare", type=Path, help="Prepare report assets and metadata for rendering"
     )
     parser.add_argument(
         "--live",
@@ -276,9 +260,9 @@ def main():
         else:
             result = build(config)
             print(
-                f"Built {len(result['reports'])} reports with Astro in {config.output}"
+                f"Built {len(result['reports'])} reports in {config.output}"
             )
-    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+    except (OSError, ValueError) as error:
         parser.exit(1, f"{error}\n")
 
 

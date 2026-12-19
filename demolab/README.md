@@ -1,19 +1,19 @@
 # Demolab
 
 For installation and upgrades follow [UPDATE.md](UPDATE.md). The platform owns
-this directory. Keep customisations in the repository outside it. Copy the
+this directory. In managed projects use `.demolab/` wherever commands show the source prefix `demolab/`. Keep customisations in the repository outside it. Copy the
 [homepage starter](templates/html-homepage/README.md) to create a user-owned website.
 
 Browse the [Demolab documentation](docs/README.md) at [localhost:3009](http://localhost:3009/)
 for the list of templates.
-Run `bun install --cwd demolab/docs --frozen-lockfile` once, then
-`bun run --cwd demolab/docs dev`.
+Run `uv run --locked --project demolab/publishing demolab/docs/generate.py dev`.
 
 Use the [Python experiment template](templates/python-experiment/README.md) when designing, organising,
 running or analysing scientific experiments and accessing compute resources.
 
-Use [HTML slides](templates/html-slides/README.md) for fixed-canvas presentations, or
-[HTML articles](templates/html-article/README.md) for scrolling scientific reports.
+Use [HTML slides](templates/html-slides/README.md) for fixed-canvas presentations,
+[blog posts](templates/html-blog/README.md) to explain a single idea in prose, or
+[HTML articles](templates/html-article/README.md) for detailed scientific reports.
 
 Use [Matplotlib figures](templates/matplotlib-figures/README.md) when constructing plots for
 any reporting target. **Copy the plotting helpers into the report's `figures.py`.
@@ -22,7 +22,7 @@ copies the helpers, style settings and assets for you.
 
 Shared [foundations](design/foundations.md), [tokens](design/tokens.json) and [assets](design/assets/) define the visual language.
 The [Python tools](tools/README.md) create, check and export reports.
-Use the Bun/Astro [Publishing](publishing/README.md) target to build a component-based
+Use the Python/Jinja2 [Publishing](publishing/README.md) target to build a static
 homepage for selected reports in the repository’s
 [demolab.yaml](../demolab.yaml), build a static catalogue and preview it on port 3000
 or deploy it to GitHub Pages.
@@ -72,7 +72,7 @@ instructions, templates and examples, reusing shared foundations where appropria
 2. New and explicitly refreshed reports copy `demolab_version` into
    `assets/design.json`, an HTML meta tag and a subtle bottom-right `Demolab vX.Y.Z`
    label. Slides show the label outside the slide canvas in the lower white band;
-   articles show it at the bottom right of the viewport. It is also retained in print.
+   blog posts and articles show it at the bottom right of the viewport. On narrow screens posts put it after the text. It is also retained in print.
 3. Generated reports keep their pinned version offline and after export. Never
    fetch the current version at runtime or relabel an old report without explicitly
    updating its Demolab assets. The checker verifies the HTML and snapshot agree.

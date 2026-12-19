@@ -1,5 +1,13 @@
 # Demolab changelog
 
+## 8.0.0 — Unreleased
+
+1. Build, develop and preview publications and documentation with Python and Jinja2. Existing Astro homepages need an explicit migration. Replace legacy publishing workflows before upgrading.
+2. Install and update verified releases in an ignored project-local directory and publish agent instructions on the documentation site.
+3. Document how to upgrade selected template instances while preserving project content and customisations.
+4. Add a portable HTML blog template, worked example and catalogue support for medium-length posts.
+5. Make experiment recording, analysis, archiving and tests runnable with the Python standard library alone.
+
 ## 7.2.1 — 2026-12-19
 
 1. Give article code listings a thin border, pale blue background, dark blue text and red keywords. Use blue for inline code.
@@ -217,7 +225,7 @@
 ## 2.4.1 — 17 December 2026
 
 1. Allow reports to pin original compute IDs from other experiments that still
-   use flat Pingstore storage. Local analysis and compute pins remain numbered.
+   use flat storage. Local analysis and compute pins remain numbered.
 
 ## 2.4.0 — 17 December 2026
 

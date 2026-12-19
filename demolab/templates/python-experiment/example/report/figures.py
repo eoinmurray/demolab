@@ -3,6 +3,8 @@ Read selected analysis evidence; never compute new scientific measurements here.
 """
 
 import json
+import re
+from hashlib import sha256
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -76,13 +78,38 @@ def save_figure(fig, destination, formats=("svg", "png", "pdf")):
         fig.savefig(destination.with_suffix("." + extension), facecolor=COLORS["paper"])
 
 
-def render(root, archive, out):
-    from pingstore.live import read_stage, verify, workspace
+def archive_path(data, name):
+    if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", name) or re.fullmatch(r"run[0-9]+", name):
+        raise ValueError("Choose a descriptive archive name, e.g. baseline")
+    return data / "archive" / name
 
-    slot = workspace(root / "experiments", "exp000", archive)
-    verify(slot)
-    source = read_stage(slot, "analyse")
-    rows = json.loads((source.export / "summary.json").read_text())
+
+def read_stage(slot, stage):
+    folder = slot / stage
+    raw = (folder / "run.json").read_bytes()
+    fingerprint = sha256(raw).hexdigest()
+    if fingerprint != json.loads((slot / "fingerprints.json").read_text())[stage]:
+        raise ValueError(f"Modified {stage} metadata")
+    run = json.loads(raw)
+    filename = {"compute": "spikes.json", "analyse": "summary.json"}[stage]
+    payload = (folder / "export" / filename).read_bytes()
+    if sha256(payload).hexdigest() != run["sha256"]:
+        raise ValueError(f"Modified {filename}")
+    return json.loads(payload), run, fingerprint
+
+
+def read_pair(slot):
+    _, _, compute_hash = read_stage(slot, "compute")
+    summary, run, _ = read_stage(slot, "analyse")
+    if run["compute"] != compute_hash:
+        raise ValueError("Analysis belongs to a different recording")
+    return summary
+
+
+def render(root, archive, out):
+    data = root / "experiments/exp000/data"
+    slot = archive_path(data, archive) if archive is not None else data / "live"
+    rows = read_pair(slot)
     with style("article"):
         fig, axes = subplots(3, 1, sharex=True, sharey=True, figsize=(6.6, 4.6))
         for ax, (name, row), colour in zip(

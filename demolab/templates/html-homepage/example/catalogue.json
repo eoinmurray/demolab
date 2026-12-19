@@ -1,0 +1,64 @@
+{
+  "title": "Neural Timing Group",
+  "description": "Two groups of neurons can fire at the same rate but send different signals. We study how the timing of spikes shapes network rhythms.",
+  "profile": {
+    "name": "Mira Chen",
+    "affiliation": "Westmere Institute of Neuroscience",
+    "links": [
+      {
+        "label": "Email",
+        "url": "mailto:mira@example.org"
+      }
+    ]
+  },
+  "reports": [
+    {
+      "id": "python-experiment",
+      "title": "Equal firing rates, different spike timing",
+      "format": "article",
+      "description": "A reproducible Python experiment",
+      "slides": 0,
+      "date": "2026-12-01"
+    },
+    {
+      "id": "matplotlib",
+      "title": "Scientific figures with Matplotlib",
+      "format": "slides",
+      "description": "Twelve plotting recipes",
+      "slides": 13,
+      "date": "2026-11-01"
+    },
+    {
+      "id": "blog",
+      "title": "Writing a scientific blog post",
+      "format": "blog",
+      "description": "Explaining an idea with a figure and an equation",
+      "slides": 0,
+      "date": "2026-10-01"
+    },
+    {
+      "id": "article",
+      "title": "Writing a scientific article",
+      "format": "article",
+      "description": "Reference layouts for articles",
+      "slides": 0,
+      "date": "2026-09-01"
+    },
+    {
+      "id": "slides",
+      "title": "Presenting scientific results",
+      "format": "slides",
+      "description": "Reference layouts for slides",
+      "slides": 12,
+      "date": "2026-08-01"
+    },
+    {
+      "id": "animation",
+      "title": "Scientific animation",
+      "format": "slides",
+      "description": "From a moving point to a changing flow field",
+      "slides": 12,
+      "date": "2026-07-01"
+    }
+  ]
+}

@@ -1,13 +1,12 @@
 """Count spikes in consecutive 1 ms bins using the recorded settings."""
 
 import argparse
-import json
-
-from pingstore.live import live_stage, read_stage, snapshot, verify, workspace
 
 if __package__:
+    from .evidence import read_stage, save_stage, snapshot
     from .recipe import ROOT, SLUG
 else:
+    from evidence import read_stage, save_stage, snapshot
     from recipe import ROOT, SLUG
 
 
@@ -26,17 +25,12 @@ def measure(rows, duration_ms):
 
 
 def analyse(root):
-    slot = workspace(root / "experiments", SLUG)
-    verify(slot)
-    source = read_stage(slot, "compute")
-    cfg = source.details["execution"]["configuration"]
-    events = json.loads((source.export / "spikes.json").read_text())
+    data = root / "experiments" / SLUG / "data"
+    events, run, fingerprint = read_stage(data / "live", "compute")
+    cfg = run["configuration"]
     duration = cfg["cycles"] * cfg["period_ms"]
     results = {name: measure(rows, duration) for name, rows in events.items()}
-    with live_stage(
-        root, SLUG, "analyse", compute=source, configuration=dict(bin_ms=1)
-    ) as run:
-        (run.export / "summary.json").write_text(json.dumps(results))
+    save_stage(data, "analyse", results, dict(bin_ms=1), fingerprint)
     for name, row in results.items():
         print(f"{name}: {row['rate_hz']:g} Hz, peak {row['peak']}")
 
@@ -47,7 +41,7 @@ if __name__ == "__main__":
         "--archive", help="Freeze the current results instead of analysing"
     )
     args = parser.parse_args()
-    if args.archive:
-        snapshot(ROOT / "experiments", SLUG, args.archive)
+    if args.archive is not None:
+        snapshot(ROOT / "experiments" / SLUG / "data", args.archive)
     else:
         analyse(ROOT)

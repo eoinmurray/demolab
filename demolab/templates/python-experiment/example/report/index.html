@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Construct and compare three spike trains, then reproduce the analysis with Pingstore."><title>Anatomy of a Python experiment</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Construct and compare three spike trains, then reproduce the analysis with the Python standard library."><title>Anatomy of a Python experiment</title>
 <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="preload" href="assets/fonts/cmunbx.ttf" as="font" type="font/ttf" crossorigin>
@@ -10,7 +10,7 @@
 <body><a class="skip-link" href="#content">Skip to article</a><main id="content">
 <header class="article-header">
 <h1>Anatomy of a Python experiment</h1>
-<div class="article-meta"><span class="authors">Pinglab tutorial</span><time datetime="2026-12-18">18 December 2026</time><span>Synthetic spike trains</span></div>
+<div class="article-meta"><span class="authors">Demolab tutorial</span><time datetime="2026-12-18">18 December 2026</time><span>Synthetic spike trains</span></div>
 <p class="article-description">How can twenty cells fire at the same average rate and produce three different population rhythms?</p></header>
 <nav class="article-toc" aria-labelledby="contents"><div><h2 id="contents">Contents</h2><ol>
 <li><a href="#question"><span>I</span>Research question</a></li>
@@ -37,16 +37,109 @@
 <dt>Spread</dt><dd>One cell fires each millisecond. The order repeats every 20 ms.</dd></dl>
 <p>In every case each cell fires regularly. Only the relative timing changes. These constructed events let us test a measurement without assuming a particular mechanism for generating spikes.</p></section>
 <section aria-labelledby="layout"><h2 id="layout">III. Workspace and files</h2>
-<p>Use a Git checkout of Pinglab with its repository environment and <code>uv</code>. Run the commands from the repository root in one shell. Set this variable first.</p><pre class="code-listing"><code>demo=demolab/templates/python-experiment/example</code></pre><pre class="code-listing"><code>example/
+<p>Use Python 3.10 or later and <code>uv</code>. Only the plotting step needs Matplotlib. Run the commands from the repository root in one shell. Set this variable first.</p><pre class="code-listing"><code>demo=demolab/templates/python-experiment/example</code></pre><pre class="code-listing"><code>example/
   code/
     recipe.py     settings and units
+    evidence.py   local JSON files and fingerprints
     compute.py    spike times
     analyse.py    counts and summary
     test.py       predictions and storage checks
   report/
     figures.py    rendering
     index.html    this tutorial
-    assets/       figures and source listings</code></pre><p>Pingstore records the enclosing Git revision. The tutorial writes only to <code>tmp/timing-tutorial/</code> by default. Inside it, <code>experiments/exp000/data/live/</code> holds the current compute and analyse stages. This teaching ID belongs to that isolated workspace.</p></section>
+    assets/       figures and source listings</code></pre><p>Run one command at a time. The tutorial writes only to <code>tmp/timing-tutorial/</code> by default. Inside it, <code>experiments/exp000/data/live/</code> holds the current compute and analyse stages. This teaching ID belongs to that isolated workspace.</p><details><summary>Read evidence.py</summary>
+<div class="source-actions"><button data-copy aria-live="polite">Copy</button>
+<a href="assets/source/evidence.txt" download="evidence.py">Download evidence.py</a></div>
+<pre tabindex="0"><code data-source="evidence">"""Local JSON evidence for the small, single-writer timing tutorial."""
+
+import json
+import re
+import shutil
+from hashlib import sha256
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+
+def archive_path(data, name):
+    if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", name) or re.fullmatch(r"run[0-9]+", name):
+        raise ValueError("Choose a descriptive archive name, e.g. baseline")
+    return data / "archive" / name
+
+
+def read_stage(slot, stage):
+    folder = slot / stage
+    raw = (folder / "run.json").read_bytes()
+    fingerprint = sha256(raw).hexdigest()
+    if fingerprint != json.loads((slot / "fingerprints.json").read_text())[stage]:
+        raise ValueError(f"Modified {stage} metadata")
+    run = json.loads(raw)
+    filename = {"compute": "spikes.json", "analyse": "summary.json"}[stage]
+    payload = (folder / "export" / filename).read_bytes()
+    if sha256(payload).hexdigest() != run["sha256"]:
+        raise ValueError(f"Modified {filename}")
+    return json.loads(payload), run, fingerprint
+
+
+def read_pair(slot):
+    _, _, compute_hash = read_stage(slot, "compute")
+    summary, run, _ = read_stage(slot, "analyse")
+    if run["compute"] != compute_hash:
+        raise ValueError("Analysis belongs to a different recording")
+    return summary
+
+
+def save_stage(data, stage, payload, configuration, compute_hash=None):
+    """Prepare a replacement before moving the old live directory aside."""
+    live = data / "live"
+    data.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=data) as temp:
+        new = Path(temp) / "new"
+        export = new / stage / "export"
+        export.mkdir(parents=True)
+        hashes = {}
+        if stage == "analyse":
+            shutil.copytree(live / "compute", new / "compute")
+            hashes["compute"] = compute_hash
+        filename = {"compute": "spikes.json", "analyse": "summary.json"}[stage]
+        raw = json.dumps(payload).encode()
+        (export / filename).write_bytes(raw)
+        run = dict(configuration=configuration, sha256=sha256(raw).hexdigest())
+        if stage == "analyse":
+            run["compute"] = compute_hash
+        metadata = json.dumps(run).encode()
+        (new / stage / "run.json").write_bytes(metadata)
+        hashes[stage] = sha256(metadata).hexdigest()
+        (new / "fingerprints.json").write_text(json.dumps(hashes))
+        if stage == "analyse":
+            read_pair(new)
+        # Keep the backup outside temporary cleanup if rollback itself fails.
+        old = data / '.previous-live'
+        if old.exists():
+            raise FileExistsError(f'Inspect the interrupted replacement at {old}')
+        if live.exists():
+            read_stage(live, "compute")
+            live.rename(old)
+        try:
+            new.rename(live)
+        except OSError:
+            if old.exists():
+                old.rename(live)
+            raise
+        if old.exists():
+            shutil.rmtree(old)
+
+
+def snapshot(data, name):
+    target = archive_path(data, name)
+    if target.exists():
+        raise FileExistsError(target)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=target.parent) as temp:
+        copy = Path(temp) / "snapshot"
+        shutil.copytree(data / "live", copy)
+        read_pair(copy)
+        copy.rename(target)
+</code></pre></details></section>
 <section aria-labelledby="recipe"><h2 id="recipe">IV. Recipe and configuration</h2>
 <p>Read the recipe first. The number of groups means the number of distinct firing times within a cycle. One group contains all twenty cells. Twenty groups contain one cell each.</p><details><summary>Read recipe.py</summary>
 <div class="source-actions"><button data-copy aria-live="polite">Copy</button>
@@ -65,18 +158,16 @@ def configuration():
     )
 </code></pre></details><p>Each call to <code>configuration()</code> returns a fresh dictionary. Group counts must divide both the cell count and the period in milliseconds. Otherwise an equal allocation on this integer time grid is impossible.</p></section>
 <section aria-labelledby="compute"><h2 id="compute">V. Compute and recording</h2>
-<p>For each cell, take its index modulo the group count to find its group. Multiply that number by the spacing between groups. This gives the first spike time. Add 20 ms for each subsequent cycle.</p><pre class="code-listing"><code>uv run python "$demo/code/compute.py"</code></pre><p>Expect <code>Saved spikes.json</code>. Open <code>live/compute/export/spikes.json</code> under the data directory. Each condition contains twenty rows, one per cell. In the pairs condition the second cell fires at 2, 22, 42 ms and so on.</p><details><summary>Read compute.py</summary>
+<p>For each cell, take its index modulo the group count to find its group. Multiply that number by the spacing between groups. This gives the first spike time. Add 20 ms for each subsequent cycle.</p><pre class="code-listing"><code>uv run --no-project python "$demo/code/compute.py"</code></pre><p>Expect <code>Saved spikes.json</code>. Open <code>live/compute/export/spikes.json</code> under the data directory. Each condition contains twenty rows, one per cell. In the pairs condition the second cell fires at 2, 22, 42 ms and so on.</p><details><summary>Read compute.py</summary>
 <div class="source-actions"><button data-copy aria-live="polite">Copy</button>
 <a href="assets/source/compute.txt" download="compute.py">Download compute.py</a></div>
 <pre tabindex="0"><code data-source="compute">"""Construct exact spike times, without a neural simulator."""
 
-import json
-
-from pingstore.live import live_stage
-
 if __package__:
+    from .evidence import save_stage
     from .recipe import ROOT, SLUG, configuration
 else:
+    from evidence import save_stage
     from recipe import ROOT, SLUG, configuration
 
 
@@ -94,11 +185,9 @@ def trains(cfg, groups):
 
 
 def compute(root):
-    root.mkdir(parents=True, exist_ok=True)
     cfg = configuration()
-    with live_stage(root, SLUG, "compute", configuration=cfg) as run:
-        events = {name: trains(cfg, groups) for name, groups in cfg["groups"].items()}
-        (run.export / "spikes.json").write_text(json.dumps(events))
+    events = {name: trains(cfg, groups) for name, groups in cfg["groups"].items()}
+    save_stage(root / "experiments" / SLUG / "data", "compute", events, cfg)
     print("Saved spikes.json")
 
 
@@ -106,7 +195,7 @@ if __name__ == "__main__":
     compute(ROOT)
 </code></pre></details><p>A successful compute replaces the live recording and invalidates the previous analysis. Archive a result first if you need to keep it.</p></section>
 <section aria-labelledby="analyse"><h2 id="analyse">VI. Analysis and measurements</h2>
-<p>Count spikes in consecutive 1 ms bins. A spike exactly on a boundary belongs to the bin starting there. Divide the total count by the cell count and the duration in seconds to get the mean rate per cell. The largest bin count is the peak.</p><pre class="code-listing"><code>uv run python "$demo/code/analyse.py"</code></pre><pre class="code-listing"><code>together: 50 Hz, peak 20
+<p>Count spikes in consecutive 1 ms bins. A spike exactly on a boundary belongs to the bin starting there. Divide the total count by the cell count and the duration in seconds to get the mean rate per cell. The largest bin count is the peak.</p><pre class="code-listing"><code>uv run --no-project python "$demo/code/analyse.py"</code></pre><pre class="code-listing"><code>together: 50 Hz, peak 20
 pairs: 50 Hz, peak 2
 spread: 50 Hz, peak 1</code></pre><p>The output in <code>live/analyse/export/summary.json</code> includes all 200 bin counts per condition. Analysis reads the recorded configuration and checks the compute fingerprint. Run compute first if no recording exists.</p><details><summary>Read analyse.py</summary>
 <div class="source-actions"><button data-copy aria-live="polite">Copy</button>
@@ -114,13 +203,12 @@ spread: 50 Hz, peak 1</code></pre><p>The output in <code>live/analyse/export/sum
 <pre tabindex="0"><code data-source="analyse">"""Count spikes in consecutive 1 ms bins using the recorded settings."""
 
 import argparse
-import json
-
-from pingstore.live import live_stage, read_stage, snapshot, verify, workspace
 
 if __package__:
+    from .evidence import read_stage, save_stage, snapshot
     from .recipe import ROOT, SLUG
 else:
+    from evidence import read_stage, save_stage, snapshot
     from recipe import ROOT, SLUG
 
 
@@ -139,17 +227,12 @@ def measure(rows, duration_ms):
 
 
 def analyse(root):
-    slot = workspace(root / "experiments", SLUG)
-    verify(slot)
-    source = read_stage(slot, "compute")
-    cfg = source.details["execution"]["configuration"]
-    events = json.loads((source.export / "spikes.json").read_text())
+    data = root / "experiments" / SLUG / "data"
+    events, run, fingerprint = read_stage(data / "live", "compute")
+    cfg = run["configuration"]
     duration = cfg["cycles"] * cfg["period_ms"]
     results = {name: measure(rows, duration) for name, rows in events.items()}
-    with live_stage(
-        root, SLUG, "analyse", compute=source, configuration=dict(bin_ms=1)
-    ) as run:
-        (run.export / "summary.json").write_text(json.dumps(results))
+    save_stage(data, "analyse", results, dict(bin_ms=1), fingerprint)
     for name, row in results.items():
         print(f"{name}: {row['rate_hz']:g} Hz, peak {row['peak']}")
 
@@ -160,13 +243,13 @@ if __name__ == "__main__":
         "--archive", help="Freeze the current results instead of analysing"
     )
     args = parser.parse_args()
-    if args.archive:
-        snapshot(ROOT / "experiments", SLUG, args.archive)
+    if args.archive is not None:
+        snapshot(ROOT / "experiments" / SLUG / "data", args.archive)
     else:
         analyse(ROOT)
 </code></pre></details></section>
 <section aria-labelledby="plot"><h2 id="plot">VII. Generating the figure</h2>
-<p>Plot the first three cycles from the saved counts. Keep the vertical limits identical so the peak heights can be compared directly.</p><pre class="code-listing"><code>uv run python "$demo/report/figures.py"</code></pre><p>Open <code>tmp/timing-tutorial/figures/timing.svg</code>. The script also writes PNG and PDF versions. A missing analysis must be produced explicitly.</p><details><summary>Read figures.py</summary>
+<p>Plot the first three cycles from the saved counts. Keep the vertical limits identical so the peak heights can be compared directly.</p><pre class="code-listing"><code>uv run --no-project --with matplotlib python "$demo/report/figures.py"</code></pre><p>Open <code>tmp/timing-tutorial/figures/timing.svg</code>. The script also writes PNG and PDF versions. A missing analysis must be produced explicitly.</p><details><summary>Read figures.py</summary>
 <div class="source-actions"><button data-copy aria-live="polite">Copy</button>
 <a href="assets/source/figures.txt" download="figures.py">Download figures.py</a></div>
 <pre tabindex="0"><code data-source="figures">"""Report-owned plotting. Run from the repository environment.
@@ -174,6 +257,8 @@ Read selected analysis evidence; never compute new scientific measurements here.
 """
 
 import json
+import re
+from hashlib import sha256
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -247,13 +332,38 @@ def save_figure(fig, destination, formats=("svg", "png", "pdf")):
         fig.savefig(destination.with_suffix("." + extension), facecolor=COLORS["paper"])
 
 
-def render(root, archive, out):
-    from pingstore.live import read_stage, verify, workspace
+def archive_path(data, name):
+    if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", name) or re.fullmatch(r"run[0-9]+", name):
+        raise ValueError("Choose a descriptive archive name, e.g. baseline")
+    return data / "archive" / name
 
-    slot = workspace(root / "experiments", "exp000", archive)
-    verify(slot)
-    source = read_stage(slot, "analyse")
-    rows = json.loads((source.export / "summary.json").read_text())
+
+def read_stage(slot, stage):
+    folder = slot / stage
+    raw = (folder / "run.json").read_bytes()
+    fingerprint = sha256(raw).hexdigest()
+    if fingerprint != json.loads((slot / "fingerprints.json").read_text())[stage]:
+        raise ValueError(f"Modified {stage} metadata")
+    run = json.loads(raw)
+    filename = {"compute": "spikes.json", "analyse": "summary.json"}[stage]
+    payload = (folder / "export" / filename).read_bytes()
+    if sha256(payload).hexdigest() != run["sha256"]:
+        raise ValueError(f"Modified {filename}")
+    return json.loads(payload), run, fingerprint
+
+
+def read_pair(slot):
+    _, _, compute_hash = read_stage(slot, "compute")
+    summary, run, _ = read_stage(slot, "analyse")
+    if run["compute"] != compute_hash:
+        raise ValueError("Analysis belongs to a different recording")
+    return summary
+
+
+def render(root, archive, out):
+    data = root / "experiments/exp000/data"
+    slot = archive_path(data, archive) if archive is not None else data / "live"
+    rows = read_pair(slot)
     with style("article"):
         fig, axes = subplots(3, 1, sharex=True, sharey=True, figsize=(6.6, 4.6))
         for ax, (name, row), colour in zip(
@@ -299,55 +409,72 @@ if __name__ == "__main__":
 uv run python demolab/tools/create_report.py --target html-slides --out tmp/timing-slides</code></pre><p>Adapt the local <code>figures.py</code> and replace the starter text. Keep the figure files under <code>assets/figures/</code>. For this constructed example describe the inputs in <code>assets/evidence.json</code> as <a href="assets/evidence.json">synthetic</a> and name the source file in your own package. For experimental data pin the actual compute and analysis references and both verified fingerprints.</p>
 <p>The Matplotlib catalogue’s slides 7, 8 and 10 show these same patterns as rasters, 5 ms rates and aligned panels. Compare the bin widths before comparing peaks.</p></section>
 <section aria-labelledby="test"><h2 id="test">IX. Testing the prediction</h2>
-<p>Check that every cell fires ten times, that each population produces 200 spikes and that the three peaks match the prediction. The storage test uses a separate temporary directory in the checkout.</p><pre class="code-listing"><code>uv run python -m pytest -q --import-mode=importlib "$demo/code/test.py"</code></pre><p>Expect two passing tests. The second test replaces a recording, checks the archived copy and deliberately corrupts a temporary input. Analysis must reject the modified input.</p><details><summary>Read test.py</summary>
+<p>Check that every cell fires ten times, that each population produces 200 spikes and that the three peaks match the prediction. The storage test uses a separate temporary directory.</p><pre class="code-listing"><code>uv run --no-project python "$demo/code/test.py"</code></pre><p>Expect two passing tests. The second test replaces a recording, checks the archived copy and deliberately corrupts a temporary input. Analysis must reject the modified input.</p><details><summary>Read test.py</summary>
 <div class="source-actions"><button data-copy aria-live="polite">Copy</button>
 <a href="assets/source/test.txt" download="test.py">Download test.py</a></div>
-<pre tabindex="0"><code data-source="test">from pathlib import Path
+<pre tabindex="0"><code data-source="test">"""Run directly with Python. All writes stay in temporary directories."""
+
+import unittest
+from pathlib import Path
 from tempfile import TemporaryDirectory
 
-import pytest
-from pingstore.core import PingstoreError
-from pingstore.live import snapshot, verify, workspace
-
-from .analyse import analyse, measure
-from .compute import compute, trains
-from .recipe import SLUG, configuration
-
-
-def test_equal_rates():
-    cfg = configuration()
-    for groups, peak in [(1, 20), (10, 2), (20, 1)]:
-        rows = trains(cfg, groups)
-        assert len(rows) == 20 and all(len(row) == 10 for row in rows)
-        result = measure(rows, 200)
-        assert result["rate_hz"] == 50 and result["peak"] == peak
-        assert sum(result["counts"]) == 200
-    with pytest.raises(ValueError):
-        measure([[-1]], 200)
+if __package__:
+    from .analyse import analyse, measure
+    from .compute import compute, trains
+    from .evidence import read_pair, snapshot
+    from .recipe import SLUG, configuration
+else:
+    from analyse import analyse, measure
+    from compute import compute, trains
+    from evidence import read_pair, snapshot
+    from recipe import SLUG, configuration
 
 
-def test_lifecycle():
-    # Keep the temporary workspace inside the checkout for Git provenance.
-    with TemporaryDirectory(dir=Path.cwd()) as temp:
-        root = Path(temp)
-        store = root / "experiments"
-        compute(root)
-        analyse(root)
-        slot = workspace(store, SLUG)
-        hashes = verify(slot)
-        snapshot(store, SLUG, "baseline")
-        compute(root)
-        assert set(verify(slot)) == {"compute"}
-        assert verify(workspace(store, SLUG, "baseline")) == hashes
-        (slot / "compute/export/spikes.json").write_text("{}")
-        with pytest.raises(PingstoreError):
+class TimingTests(unittest.TestCase):
+    def test_equal_rates(self):
+        cfg = configuration()
+        for groups, peak in [(1, 20), (10, 2), (20, 1)]:
+            rows = trains(cfg, groups)
+            self.assertEqual([len(row) for row in rows], [10] * 20)
+            result = measure(rows, 200)
+            self.assertEqual(result["rate_hz"], 50)
+            self.assertEqual(result["peak"], peak)
+            self.assertEqual(sum(result["counts"]), 200)
+        with self.assertRaises(ValueError):
+            measure([[-1]], 200)
+
+    def test_lifecycle(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            data = root / "experiments" / SLUG / "data"
+            live = data / "live"
+            compute(root)
             analyse(root)
+            results = read_pair(live)
+            snapshot(data, "baseline")
+            with self.assertRaises(FileExistsError):
+                snapshot(data, "baseline")
+            with self.assertRaises(ValueError):
+                snapshot(data, "../escape")
+            (live / "analyse/export/summary.json").write_text("{}")
+            with self.assertRaises(ValueError):
+                read_pair(live)
+            compute(root)
+            self.assertFalse((live / "analyse").exists())
+            self.assertEqual(read_pair(data / "archive/baseline"), results)
+            (live / "compute/export/spikes.json").write_text("{}")
+            with self.assertRaises(ValueError):
+                analyse(root)
+
+
+if __name__ == "__main__":
+    unittest.main()
 </code></pre></details></section>
 <section aria-labelledby="evidence"><h2 id="evidence">X. Evidence and archiving</h2>
-<p>A fingerprint is a digest of a stage’s files. Pingstore checks the stored digests before reading evidence. The run IDs and timestamps can change between executions even when the spike counts agree.</p><pre class="code-listing"><code>uv run python "$demo/code/analyse.py" --archive baseline
-uv run python "$demo/report/figures.py" --archive baseline</code></pre><p>The first command freezes the current pair under <code>data/archive/baseline/</code>. Choose a new name if that archive exists. The second command reads the snapshot. It does not replace the live stages.</p></section>
+<p>Each stage saves its settings and the SHA-256 digest of its export in <code>run.json</code>. The digest of that file is the stage fingerprint. Analysis records the compute fingerprint, so the plotter can check that the summary belongs to the selected recording.</p><pre class="code-listing"><code>uv run --no-project python "$demo/code/analyse.py" --archive baseline
+uv run --no-project --with matplotlib python "$demo/report/figures.py" --archive baseline</code></pre><p>The first command freezes the current pair under <code>data/archive/baseline/</code>. Choose a new name if that archive exists. The second command reads the snapshot. It does not replace the live stages.</p></section>
 <section aria-labelledby="reproduce"><h2 id="reproduce">XI. Reproducing the result</h2>
 <p>After archiving, repeat compute, analyse and plotting in that order. Compare the numerical summaries with Section VI. To check a complete reading package, export this tutorial to an unused directory.</p><pre class="code-listing"><code>uv run python demolab/tools/export_report.py "$demo/report" --out tmp/timing-reading
-uv run python demolab/tools/check_report.py tmp/timing-reading --published</code></pre><p>Open <code>tmp/timing-reading/index.html</code> offline. The reading package includes the source listings. Running the code requires the Pinglab checkout and its Python environment.</p>
+uv run python demolab/tools/check_report.py tmp/timing-reading --published</code></pre><p>Open <code>tmp/timing-reading/index.html</code> offline. The reading package includes the source listings. To run the example elsewhere, copy the example directory with its code and report assets. No Git checkout is required.</p>
 <p><strong>What did the experiment establish?</strong> The mean loses information about coincidences. Even the peak depends on the observation window. With one bin per complete 20 ms cycle, all three conditions contribute exactly twenty spikes per bin.</p></section>
 </div></main><small class="demolab-version" data-demolab-version="7.2.1" aria-label="Demolab version 7.2.1">Demolab v7.2.1</small></body></html>

@@ -1,10 +1,73 @@
 # Installing and updating Demolab
 
-A Demolab release contains the replaceable `demolab/` tree. It requires Bun,
-uv and Git. The publisher and docs use their own locked dependencies.
+A Demolab release contains the replaceable `demolab/` tree. It requires uv and Git. The publisher and docs share a locked Python environment.
 Pinglab-specific experiment storage and compute providers are separate integrations.
 
-## Before replacing anything
+## Migrating to Demolab 8
+
+1. The homepage entry is now `index.html` rendered with Jinja2. If your
+   project uses a custom `index.astro`, preserve it. Before switching versions,
+   port a **copy** to a separate directory using the [homepage guide](templates/html-homepage/README.md).
+   Point `publishing.homepage` at that directory once you have approval to migrate.
+   The installer refuses an incompatible homepage and rolls back. Projects
+   using the default starter need no homepage changes.
+2. Replace the project’s Pages workflow with the new Python workflow when
+   upgrading, preserving local settings. Older vendored revisions need their
+   own matching toolchain for rollback. Existing report HTML and assets remain
+   valid, and the YAML configuration still uses schema version 1.
+
+## Managed installation
+
+Follow the [agent instructions](https://demolab.eoinmurray.info/AGENTS.md).
+The [installer](tools/install.py) verifies the latest stable archive, installs
+it into the ignored `.demolab/` and records file hashes there. A fresh clone
+gets the latest stable version. Existing installations update only on request.
+Report snapshots retain their own versions. No global installation is used.
+
+CI tests both targets. The installer validates host configuration and builds a
+temporary empty catalogue. It leaves host builds alone. A failed verification
+restores the prior installation and integration files. Successful upgrades
+retain the previous directory in the Git metadata directory at the printed
+path. After checking your project, remove that backup when no longer needed.
+For manual rollback move the new installation aside and restore the whole
+backup as `.demolab/`. Keep customisations outside the managed tree.
+
+## Updating existing template instances
+
+“Update Demolab” updates the platform only. Everything created from a template
+belongs to the project, including copied styles, scripts and assets. Only
+upgrade instances the user explicitly selects. “Update my slides to the latest
+template” leaves the companion article and other decks alone.
+
+1. Identify the selected files, their dependencies and their original template
+   version if known. Read the target guide and release notes. Save a recoverable
+   copy outside the working tree, including uncommitted changes, untracked files
+   and custom assets. Leave scientific data in place.
+2. Compare the original starter, the user's current copy and the new starter
+   side by side. Generate starters in temporary directories. Apply only relevant
+   upstream changes to the user's copy. Never regenerate over it. If the original
+   is unavailable, treat existing differences as intentional and port only
+   changes you can verify independently.
+3. Preserve content, ordering, metadata, links, figures, custom styling,
+   components, scripts and behaviour, including deliberate removals. For example,
+   apply a navigation fix without replacing a custom slide footer or restoring a
+   deleted logo. If changes overlap, preserve the user's version and ask only
+   when a specific conflict blocks the requested upgrade.
+4. Keep evidence, experiment logic, parameters and results intact. Do not rerun
+   scientific stages. Retain report version labels for partial fixes. For a full
+   asset upgrade, update the design snapshot, HTML meta tag and visible version
+   together only when the corresponding assets have been migrated.
+5. Review the diff against the saved copy, check content and custom features,
+   and run the target's validation and preview or export checks. If verification
+   fails, undo only your migration edits. Report what changed, what was preserved,
+   any skipped changes and the backup location.
+
+## Manual installation and legacy upgrades
+
+The remaining steps describe vendored installations. For a managed project,
+substitute `.demolab/` for platform paths in command examples.
+
+### Before replacing anything
 
 1. Read `demolab/VERSION`, the target release notes and its CHANGELOG. Use the
    newest compatible stable release from https://github.com/eoinmurray/demolab/releases
@@ -34,12 +97,10 @@ Pinglab-specific experiment storage and compute providers are separate integrati
    `demolab.yaml` containing `schema_version: 1` first.
 
 ```sh
-bun install --cwd demolab/docs --frozen-lockfile
-bun install --cwd demolab/publishing --frozen-lockfile
-bun run --cwd demolab/docs test
-bun run --cwd demolab/publishing test
-bun run --cwd demolab/publishing build
-bun run --cwd demolab/publishing preview --no-build
+uv run --locked --project demolab/publishing --group test python -m unittest discover -s demolab/docs
+uv run --locked --project demolab/publishing python -m unittest discover -s demolab/publishing
+uv run --locked --project demolab/publishing demolab/publishing/build.py
+uv run --locked --project demolab/publishing demolab/publishing/serve.py preview --no-build
 ```
 
 4. Check the homepage, report links and assets. Verify user file hashes and

@@ -182,11 +182,13 @@ def load_config(file):
     homepage = Path(__file__).resolve().parents[1] / "templates/html-homepage/starter"
     if "homepage" in settings:
         homepage = relative_path(file.parent, settings["homepage"], "homepage")
+    if not (homepage / "index.html").exists() and (homepage / "index.astro").exists():
+        raise ValueError(f"{homepage} uses a legacy Astro homepage. Follow UPDATE.md to migrate a copy to index.html.")
     if (
-        not (homepage / "index.astro").is_file()
-        or (homepage / "index.astro").is_symlink()
+        not (homepage / "index.html").is_file()
+        or (homepage / "index.html").is_symlink()
     ):
-        raise ValueError(f"Missing homepage entry: {homepage / 'index.astro'}")
+        raise ValueError(f"Missing homepage entry: {homepage / 'index.html'}")
     if any(
         homepage.is_relative_to(p) or p.is_relative_to(homepage)
         for p in (workspace, output)
@@ -212,7 +214,7 @@ def load_config(file):
         output,
         text(settings.get("title", "Reports"), "publishing title"),
         text(
-            settings.get("description", "Scientific articles and presentations."),
+            settings.get("description", "Scientific articles, blog posts and presentations."),
             "publishing description",
         ),
         prefix,
@@ -262,8 +264,8 @@ def selected_reports(rows, root, workspace, output):
             raise ValueError(
                 "Publication output and report source directories must not overlap"
             )
-        if row.get("format") not in {"article", "slides"}:
-            raise ValueError("report format must be article or slides")
+        if row.get("format") not in {"article", "blog", "slides"}:
+            raise ValueError("report format must be article, blog or slides")
         if type(row.get("publish", False)) is not bool:
             raise ValueError("publish must be true or false")
         title = text(row.get("title"), "report title", optional=True)

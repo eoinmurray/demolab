@@ -2,7 +2,7 @@
 
 Open the [fictional research homepage](https://demolab.eoinmurray.info/homepage/) and its [authoring guide](https://demolab.eoinmurray.info/homepage/guide/). The example supplies the starter with a demonstration catalogue.
 
-The homepage is a user-owned Astro component for the research catalogue.
+The homepage is a user-owned HTML template rendered by Jinja2 for the research catalogue.
 Open the working site at http://localhost:3000/ after starting the publisher.
 
 ## Start a homepage
@@ -11,14 +11,12 @@ Open the working site at http://localhost:3000/ after starting the publisher.
    `homepage/` directory. Keep an existing homepage intact.
 2. Set `publishing.homepage: homepage` inside the publishing mapping of
    `demolab.yaml`. Omitting the setting uses the bundled starter directly.
-3. Run `bun install --cwd demolab/publishing --frozen-lockfile` and
-   `bun run --cwd demolab/publishing dev`. Restart after changing the directory.
-4. Edit `index.astro`, its components and layouts. The publisher loads the
-   component as trusted code. Use relative imports. Keep styles in Astro files,
-   imported stylesheets, or `public/assets/`. The starter includes local fonts,
-   licence files, icons, base styles and colours. They belong to the copy.
-5. Run `bun run --cwd demolab/publishing build` and inspect the static output
-   with `bun run --cwd demolab/publishing preview --no-build` after stopping dev.
+3. Run `uv run --locked --project demolab/publishing demolab/publishing/serve.py dev`.
+4. Edit `index.html` and `public/assets/homepage.css`. The starter includes
+   local fonts, licences, icons and colours. The publisher renders the page
+   at build time. Readers need only a browser.
+5. Run `uv run --locked --project demolab/publishing demolab/publishing/build.py` and inspect the static output
+   with `uv run --locked --project demolab/publishing demolab/publishing/serve.py preview --no-build` after stopping dev.
 
 ## Researcher profile
 
@@ -46,12 +44,28 @@ Add work through the reports list alone. No artwork or page edits are needed.
 
 ## Catalogue contract
 
-The entry component receives `Astro.props.catalogue` with schema
-`pinglab.publication/v1`. See `starter/catalogue.ts` for the type. The same
-public data is available in `publication.json`. Read it at render time so
-changes appear in development. Use `report.id + '/'` for relative report links.
-The catalogue contains only published reports. Dates may be null. The publisher
-and individual reports can have different Demolab versions.
+The publisher passes `catalogue` to Jinja2, matching the public
+`pinglab.publication/v1` data in `publication.json`. Use `catalogue.title`,
+`catalogue.description` and the optional `catalogue.get('profile')`.
+The separate `reports` list contains selected reports sorted newest first,
+with undated entries last. Each has an ID, title, description, format,
+optional date, slide count and version. The `month_year` filter formats
+a nonempty date. The starter uses relative links for subpath hosting.
+
+```html
+<h1>{{ catalogue.title }}</h1>
+{% for report in reports %}
+  <a href="{{ report_base }}{{ report.id }}/">{{ report.title }}</a>
+{% endfor %}
+```
+
+Jinja2 escapes interpolated values and treats undefined variables as errors.
+Use trusted templates only. Keep partials beside the entry, outside `public/`.
+To migrate a customised Astro homepage, work in a separate directory.
+Copy the public assets, port the markup into `index.html`, and move scoped
+styles into a linked stylesheet with explicit selectors. Replace components
+with Jinja includes or macros. Check the rendered result before changing
+the configured homepage. The publisher does not execute old components.
 
 Only place files intended for everyone in `public/`. Its contents are copied
 to the site root. The publisher reserves index.html, report and redirect routes,

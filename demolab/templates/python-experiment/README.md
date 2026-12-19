@@ -1,8 +1,8 @@
 # Python experiment template
 
-The [worked tutorial](https://demolab.eoinmurray.info/python-experiment/) uses deterministic spike times. Its [source and commands](example/code/README.md) use an isolated Pingstore workspace.
+The [worked tutorial](https://demolab.eoinmurray.info/python-experiment/) uses deterministic spike times. Its [source and commands](example/code/README.md) write to an isolated local directory.
 
-The tutorial is readable without Python. Regenerating its evidence requires a host project with Pingstore's live workspace API. Pingstore, compute providers and machine access instructions belong to that project.
+The tutorial is readable without Python. Regenerate its evidence and run tests with the Python standard library. Only plotting needs Matplotlib. Compute providers and machine access instructions belong to the host project.
 
 See [layout and configuration](#layout-and-configuration) for storage and the
 [report tools](../../tools/README.md#create-and-bind) for evidence binding.
@@ -34,15 +34,14 @@ Reporting targets are [HTML articles](../html-article/README.md),
 
 1. Keep experiment-specific source in `experiments/expXXX/code/` and article assets
    in `report/`, or use sibling `slides/` and `article/` for paired reports. Keep one Git-ignored workspace in
-   `data/live/compute/` and `data/live/analyse/`. Use `pingstore.live.live_stage`
-   to replace successful results. Group all conditions in the compute export.
+   `data/live/compute/` and `data/live/analyse/`. Prepare replacements in a temporary directory before replacing successful results. Group all conditions in the compute export.
    A compute replacement invalidates analysis. Revised analysis reuses current
    compute. Archive explicitly with a descriptive name only when needed.
    Never create or recreate numbered or flat run directories. Keep additional
    models, conditions and diagnostics inside the same live stages. Update old
    writers before executing them. Read existing legacy evidence in place.
-   See `experiments/exp183` for the live workflow.
-   In `code/`, `recipe.py` owns settings
+   See [the tutorial helper](example/code/evidence.py) for a single-writer JSON example.
+   In `code/`, `evidence.py` handles local files, `recipe.py` owns settings
    and network definitions; optional `dataset.py` owns preprocessing; `compute.py`,
    `analyse.py` own scientific stages; `report/figures.py` owns plotting, with no new
    `present.py` stage. `test.py` holds all experiment
@@ -60,7 +59,7 @@ Reporting targets are [HTML articles](../html-article/README.md),
 4. Scratch projects in `.scratch/<project>/` save all generated data in
    `.scratch/<project>/data/`. Each run overwrites its previous generated data;
    do not accumulate dated or numbered run directories. This disposable scratch
-   workflow is exempt from Pingstore run storage requirements.
+   workflow can omit the live and archive layout.
 
 ### Plotting
 
@@ -92,7 +91,7 @@ Reporting targets are [HTML articles](../html-article/README.md),
 Generated experiment source must follow the [Demolab independence contract](../../README.md#ownership-and-independence): no imports or runtime paths into `demolab/`. Include any required Demolab-derived helpers and assets within the experiment; declared SNNLab and maintained repository libraries remain allowed.
 
 1. Allocate a never-used, zero-padded `expXXX`, checking directories, Git history
-   and Pingstore allocation records, including deleted experiments.
+   and project allocation records, including deleted experiments.
 2. Reuse maintained shared helpers directly in `experiments/`; obtain permission
    before adding one. Never import another experiment's code or scratch code.
    Consume external scientific inputs from named archives or pinned legacy runs.
@@ -108,4 +107,4 @@ Generated experiment source must follow the [Demolab independence contract](../.
    snapshots: simulation-start for simulation/inference; final-training and
    best-validation for training. Make each diagram visually clear, with readable
    layout, unambiguous populations and connections, and LaTeX/KaTeX labels for
-   weights. Additional evidence retention follows Pingstore.
+   weights. Follow the host project’s retention rules for additional evidence.

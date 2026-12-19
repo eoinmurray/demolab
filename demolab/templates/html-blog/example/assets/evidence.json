@@ -1,0 +1,7 @@
+{
+  "schema": "pinglab.report-evidence/v1",
+  "kind": "synthetic",
+  "description": "Two hand-chosen spike trains over one second.",
+  "regular_ms": [60, 185, 310, 435, 560, 685, 810, 935],
+  "paired_ms": [60, 80, 310, 330, 560, 580, 810, 830]
+}

@@ -1,6 +1,6 @@
 # Shared report tools
 
-Python tooling shared by [HTML articles](../templates/html-article/README.md) and
+Python tooling shared by [blog posts](../templates/html-blog/README.md), [HTML articles](../templates/html-article/README.md) and
 [HTML slides](../templates/html-slides/README.md). Read the relevant target instructions and
 [foundations](../design/foundations.md) before authoring. Commands below assume the repository
 root. Adjust `demolab/` if you installed the platform elsewhere.
@@ -8,14 +8,15 @@ root. Adjust `demolab/` if you installed the platform elsewhere.
 ## Create and bind
 
 ```sh
+uv run --no-project demolab/tools/create_report.py --target html-blog --out X
 uv run --no-project demolab/tools/create_report.py --target html-article --out X
 uv run --no-project demolab/tools/create_report.py --target html-slides --out X
 ```
 
 1. X must be absent or empty. The authoring root contains only index.html,
    figures.py and assets/. The starter copies browser assets, display tokens and
-   fonts, inlines plotting helpers and marks evidence unbound. `--format article`
-   and `--format slides` remain compatibility aliases. Both templates link to
+   fonts, inlines plotting helpers and marks evidence unbound. `--format article`,
+   `--format blog` and `--format slides` are aliases. All templates link to
    local copies of the Gamma favicon in SVG and ICO formats for offline use.
 2. Bind assets/evidence.json to existing analysis evidence and implement plotting
    in figures.py. Use the repository environment: `uv run python X/figures.py`.
@@ -24,7 +25,8 @@ uv run --no-project demolab/tools/create_report.py --target html-slides --out X
    synthetic or unbound. Experiment reports name their experiment, analysis_run
    (such as `exp183/live/analyse`) and compute_runs (such as `exp183/live/compute`).
    Use `archive/<name>` in place of `live` for a fixed snapshot. Record both SHA-256
-   values from `pingstore.live.verify` as `fingerprints`. Check local references
+   stage digests from the verified workspace’s `fingerprints.json` as `fingerprints`.
+   See the [standalone example](../templates/python-experiment/example/code/README.md) for the file layout. Check local references
    against the workspace metadata when present. Reading exports requires no data.
    Legacy reports may retain numbered stage references.
    For direct compute inputs from other experiments still in flat storage, pin their
@@ -74,7 +76,7 @@ of the same plot and regenerate them together.
 1. The tools read SVG and PNG headers to reserve space, request lazy loading
    and decode asynchronously. Explicit loading, decoding and dimensions take
    precedence. High-priority images, picture elements and srcset stay untouched.
-2. For an article SVG of at least 1 MiB linked to itself, the inline preview uses a
+2. For an article or blog SVG of at least 1 MiB linked to itself, the inline preview uses a
    smaller sibling PNG if it is at least 1400 pixels wide and its aspect ratio
    matches within 0.5%. The link still opens the SVG. The tools do not generate
    previews or verify that the two plots show the same data.
@@ -106,7 +108,7 @@ uv run --no-project demolab/tools/check_report.py DESTINATION --published
 ## Catalogue and hosting
 
 Use [Publishing](../publishing/README.md) and root `demolab.yaml` to select reports,
-build a component-based Astro homepage with Bun and preview it on port 3000. That output is suitable for
+build a Jinja2 homepage and preview it on port 3000. That output is suitable for
 GitHub Pages. The [Demolab documentation](../docs/README.md) presents the examples on port 3009.
 
 ## Examples and maintenance
@@ -115,7 +117,7 @@ GitHub Pages. The [Demolab documentation](../docs/README.md) presents the exampl
    Examples are synthetic demonstrations. Their report-owned figures.py scripts
    regenerate in the repository environment and never load Demolab code.
 2. Shared tokens.json, foundations.md and assets/ live in `design/`. Target
-   templates and styles live under `templates/html-article/` or `templates/html-slides/`. Matplotlib
+   templates and styles live under `templates/html-article/`, `templates/html-blog/` or `templates/html-slides/`. Matplotlib
    authoring reference and the synthetic generator live in templates/matplotlib-figures/.
 3. After shared visual changes, run `uv run --no-project demolab/tools/refresh_examples.py`.
    CSS/JS URLs use content hashes. Refresh explicitly adopts the current Demolab
@@ -123,8 +125,8 @@ GitHub Pages. The [Demolab documentation](../docs/README.md) presents the exampl
 4. Regenerate synthetic figures with
    `uv run python demolab/templates/matplotlib-figures/make_examples.py`. Prerender changed
    example equations with the same render_math.py command above.
-5. Preview with `bun run --cwd demolab/docs dev` after installing the documentation dependencies.
-   The stable /article/ and /slides/ paths route to the target-owned examples.
+5. Preview with `uv run --locked --project demolab/publishing demolab/docs/generate.py dev`.
+   The stable /article/, /blog/ and /slides/ paths route to the target-owned examples.
 6. Run `uv run --project demolab/tools --group test python -m unittest discover -s demolab/tools -p 'test_*.py'`.
    Check actual browser/print output after layout changes, and scientific evidence
    after changes to data binding. Simulations require explicit authorization.

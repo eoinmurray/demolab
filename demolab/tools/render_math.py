@@ -1,7 +1,7 @@
 """Prerender data-tex equations using bundled KaTeX and an embedded JS engine.
 
 Run with: uv run --project DESIGN/tools DESIGN/tools/render_math.py REPORT/index.html
-No Bun/Node or browser-side math renderer is required.
+No external JavaScript runtime or browser-side math renderer is required.
 """
 import argparse
 from html import escape

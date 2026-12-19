@@ -1,12 +1,10 @@
 """Construct exact spike times, without a neural simulator."""
 
-import json
-
-from pingstore.live import live_stage
-
 if __package__:
+    from .evidence import save_stage
     from .recipe import ROOT, SLUG, configuration
 else:
+    from evidence import save_stage
     from recipe import ROOT, SLUG, configuration
 
 
@@ -24,11 +22,9 @@ def trains(cfg, groups):
 
 
 def compute(root):
-    root.mkdir(parents=True, exist_ok=True)
     cfg = configuration()
-    with live_stage(root, SLUG, "compute", configuration=cfg) as run:
-        events = {name: trains(cfg, groups) for name, groups in cfg["groups"].items()}
-        (run.export / "spikes.json").write_text(json.dumps(events))
+    events = {name: trains(cfg, groups) for name, groups in cfg["groups"].items()}
+    save_stage(root / "experiments" / SLUG / "data", "compute", events, cfg)
     print("Saved spikes.json")
 
 

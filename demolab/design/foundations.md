@@ -11,7 +11,7 @@
 ## Typography roles
 
 1. Main prose and figure captions use Computer Modern Roman (CMU Serif), with real serif italics for emphasis.
-2. Article and slide titles use Computer Modern Bold, with restrained sizing.
+2. Article, blog and slide titles use Computer Modern Bold, with restrained sizing.
 3. Plot axes, ticks and legends use IBM Plex Sans. Panel letters use bold IBM Plex Sans, consistently in plots and HTML captions.
 4. Navigation controls and metadata use IBM Plex Sans, including dates and bylines. The slide counter is the deliberate exception: centre it in the top bar in Computer Modern Roman, labelled “Slide X/Y”. The title-page contents are reading text and use the serif body font, with small sans-serif slide numbers. Metadata is upright, not italic or monospaced.
 5. Equations use Computer Modern mathematics, including mathematical expressions within plot labels.
@@ -29,5 +29,5 @@
 ## Finish
 
 1. Inspect actual exports at intended display size for clipping, missing glyphs, overlapping labels, misleading scales and unreadable legends.
-2. Check narrow screens, left/right keyboard navigation and print preview. Articles remain readable without JavaScript; decks require JavaScript for navigation and show only the first slide without it. Printing includes every slide.
+2. Check narrow screens, left/right keyboard navigation and print preview. Articles and posts remain readable without JavaScript; decks require JavaScript for navigation and show only the first slide without it. Printing includes every slide.
 3. Run the supplied checker. It checks local dependencies and anchors, not scientific correctness or complete accessibility. Human or agent visual inspection is still necessary.

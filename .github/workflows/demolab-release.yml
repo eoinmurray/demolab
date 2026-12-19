@@ -25,17 +25,15 @@ jobs:
           tar -xzf "demolab-$version.tar.gz" -C smoke
           echo 'schema_version: 1' > smoke/demolab.yaml
       - uses: astral-sh/setup-uv@v6
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: "1.4.2"
       - name: Test extracted release without research files
         working-directory: smoke
         run: |
-          bun install --cwd demolab/docs --frozen-lockfile
-          bun install --cwd demolab/publishing --frozen-lockfile
-          bun run --cwd demolab/docs test
-          bun run --cwd demolab/publishing test
-          bun run --cwd demolab/publishing build
+          uv run --no-project --python 3.12 python -m unittest discover -s demolab/tools -p test_install.py
+          mv demolab .demolab
+          cd .demolab
+          uv run --locked --project publishing --group test python -m unittest discover -s docs
+          uv run --locked --project publishing python -m unittest discover -s publishing
+          uv run --locked --project publishing publishing/build.py
       - uses: actions/upload-artifact@v4
         with:
           name: demolab-release

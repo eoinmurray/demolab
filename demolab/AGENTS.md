@@ -1,5 +1,5 @@
 Read README.md and the README for the relevant target in templates/python-experiment,
-templates/html-slides, templates/html-article, templates/matplotlib-figures, templates/html-homepage, docs or
+templates/html-slides, templates/html-blog, templates/html-article, templates/matplotlib-figures, templates/html-homepage, docs or
 publishing. For reports, also read design/foundations.md and tools/README.md.
 Follow README.md’s ownership and independence contract. Keep shared tokens and
 assets in design/ and reusable tools in tools/. Each output target owns its
@@ -21,8 +21,12 @@ only opted-in reports into a static output; it never executes scientific stages.
 Keep configuration schema_version distinct from Demolab VERSION. A local build or
 preview does not authorize pushing or deploying.
 
-Follow UPDATE.md for upgrades. Edit the configured repository homepage for
+Platform updates leave all project-owned template copies untouched. For an
+explicit upgrade of an existing copy, follow [the migration rules](UPDATE.md#updating-existing-template-instances).
+Preserve content and customisations. Never overwrite a copy with a fresh starter.
+
+Edit the configured repository homepage for
 site-specific changes. Keep the generic starter under templates/html-homepage.
-The publisher supplies the versioned catalogue through Astro props.
-Keep Python responsible for YAML validation and portable report export, not HTML
-page templates or HTTP hosting. Build/preview through the publishing Bun commands.
+The Python publisher supplies the versioned catalogue to Jinja2 templates.
+Keep presentation in template-owned HTML and CSS. Use uv with the locked
+publishing environment to build, test and serve sites. See publishing/README.md.

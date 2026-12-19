@@ -1,26 +1,29 @@
 # Demolab
 
-[Browse the templates and examples](https://demolab.eoinmurray.info/) for scientific experiments, figures, articles, slides, animations and research homepages.
+[Browse the templates and examples](https://demolab.eoinmurray.info/) for scientific experiments, figures, articles, blog posts, slides, animations and research homepages.
 
 ## Install in another project
 
-Follow the [installation and upgrade guide](demolab/UPDATE.md). Only the
-`demolab/` directory is installed. Keep your reports, homepage and
-`demolab.yaml` in the host project. The configuration here builds an empty
-catalogue so you can test the publisher without research data.
+Give your coding agent this prompt in the project you want to use.
+
+> Install Demolab in this project using https://demolab.eoinmurray.info/AGENTS.md
+
+Later, ask **Update Demolab**. After cloning, ask **Set up Demolab**.
+The [agent instructions](demolab/docs/public/AGENTS.md) install the latest
+stable release in an ignored `.demolab/`. Commit only the integration changes
+to `.gitignore`, `AGENTS.md` and `demolab.yaml`. No project version pin is needed.
+See the [upgrade guide](demolab/UPDATE.md) for recovery and legacy installations.
 
 ## Develop Demolab
 
 Read the [platform guide](demolab/README.md) and [documentation guide](demolab/docs/README.md).
-From this checkout, install Bun and uv, then run
+From this checkout, install uv, then run
 
 ```sh
-bun install --cwd demolab/docs --frozen-lockfile
-bun install --cwd demolab/publishing --frozen-lockfile
-bun run --cwd demolab/docs test
-bun run --cwd demolab/publishing test
-bun run --cwd demolab/publishing build
-bun run --cwd demolab/docs dev
+uv run --locked --project demolab/publishing --group test python -m unittest discover -s demolab/docs
+uv run --locked --project demolab/publishing python -m unittest discover -s demolab/publishing
+uv run --locked --project demolab/publishing demolab/publishing/build.py
+uv run --locked --project demolab/publishing demolab/docs/generate.py dev
 ```
 
 Pushes to main publish the documentation on GitHub Pages. Tags of the form

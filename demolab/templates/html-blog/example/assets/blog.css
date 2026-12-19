@@ -1,0 +1,30 @@
+main {
+  width: min(100% - 2rem, 34rem);
+  margin: 0 auto;
+  padding: clamp(2rem, 5vw, 3rem) 0;
+  overflow-wrap: anywhere;
+}
+header { margin-bottom: 1.5rem }
+h1 { font-size: clamp(1.85rem, 4.5vw, 2.15rem); letter-spacing: -.025em; margin: .3em 0 }
+h2 { font-size: 1.4rem; margin: 1.45em 0 .45em }
+.lead { font-size: 1.22em; line-height: 1.42; color: var(--ink); text-wrap: pretty }
+figure { margin: 1.6rem 0 }
+figcaption { margin-top: .65rem }
+.figure-number { display: inline; font-size: .9em }
+@media screen and (max-width: 900px) {
+  .demolab-version { position: static; display: block; text-align: right; margin: 0 14px 8px }
+}
+@media screen and (max-width: 500px) {
+  html { font-size: 17px }
+}
+@page { size: A4; margin: 20mm }
+@media print {
+  main { width: 100%; padding: 0; line-height: 1.4 }
+  header { break-inside: avoid }
+  h1 { font-size: 2.2rem }
+  figure { width: 85%; margin: 1rem auto }
+  p { margin-bottom: .8em; orphans: 3; widows: 3 }
+  .demolab-version { position: static; display: block; text-align: right; margin-top: .6rem }
+}
+.equation { padding: .2em 0; margin-bottom: 1em }
+.equation .katex-display { margin: .25em 0 }

@@ -2,4 +2,12 @@
 name = "scientific-report-publishing"
 version = "0.1.0"
 requires-python = ">=3.10"
-dependencies = ["PyYAML==6.0.3"]
+dependencies = [
+    "jinja2>=3.1.6,<4",
+    "PyYAML==6.0.3",
+]
+
+[dependency-groups]
+test = [
+    "quickjs==1.19.4",
+]

@@ -33,10 +33,9 @@ jobs:
             git merge-base --is-ancestor "$REVISION" "$GITHUB_SHA"
             git checkout --detach "$REVISION"
           fi
-          # A rollback may select a pre-Demolab revision.
           platform=demolab
-          if [[ -n "$REVISION" && ! -d demolab/publishing && -d system/publishing ]]; then
-            platform=system
+          if [[ ! -d demolab/publishing ]]; then
+            platform=.demolab
           fi
           echo "PUBLISHER=$platform/publishing" >> "$GITHUB_ENV"
           echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
@@ -44,14 +43,28 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: "1.4.2"
+      - name: Restore the latest stable Demolab in managed projects
+        if: env.PUBLISHER == '.demolab/publishing'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test ! -e .demolab && test ! -L .demolab || exit 1
+          stage=$(mktemp -d)
+          repo=eoinmurray/demolab
+          tag=$(gh release view --repo "$repo" --json tagName --jq .tagName)
+          [[ "$tag" =~ ^demolab-v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          version=${tag#demolab-v}
+          archive="demolab-$version.tar.gz"
+          gh release download "$tag" --repo "$repo" --dir "$stage" -p "$archive" -p "$archive.sha256"
+          (cd "$stage" && sha256sum "$archive" | cmp - "$archive.sha256")
+          tar -xzf "$stage/$archive" -C "$stage" demolab/
+          test "$(cat "$stage/demolab/VERSION")" = "$version"
+          mv "$stage/demolab" .demolab
       - name: Test and build the selected publication
         run: |
-          bun install --cwd "$PUBLISHER" --frozen-lockfile
-          bun run --cwd "$PUBLISHER" test
-          bun run --cwd "$PUBLISHER" build
+          test -f "$PUBLISHER/homepage.py" || { echo "Use a Python publisher release (Demolab 8 or later)."; exit 1; }
+          uv run --locked --project "$PUBLISHER" python -m unittest discover -s "$PUBLISHER"
+          uv run --locked --project "$PUBLISHER" "$PUBLISHER/build.py"
       - id: output
         name: Locate generated output
         run: |
@@ -61,7 +74,7 @@ jobs:
           publisher = os.environ["PUBLISHER"]
           sys.path.insert(0, publisher)
           import config
-          file = config.default_config(Path.cwd()) if publisher == 'demolab/publishing' else Path('system.yaml')
+          file = config.default_config(Path.cwd())
           print(f"path={config.load_config(file).output}")
           PY
       - uses: actions/upload-pages-artifact@v4

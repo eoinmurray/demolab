@@ -15,6 +15,17 @@ from export_report import export_report
 
 
 class ToolsTests(unittest.TestCase):
+    def test_standalone_experiment(self):
+        demo = TEMPLATES_ROOT / "python-experiment/example"
+        code = self.root / "example/code"
+        shutil.copytree(demo / "code", code)
+        subprocess.run([sys.executable, "-E", "-S", str(code / "test.py")],
+                       cwd=self.root, check=True, capture_output=True)
+        # Plotting must keep its own read-only copy after export or relocation.
+        helper = (code / "evidence.py").read_text()
+        readers = helper[helper.index("def archive_path"):helper.index("def save_stage")]
+        self.assertIn(readers, (demo / "report/figures.py").read_text())
+
     def test_article_reference_matches_generator(self):
         import html
         import re
@@ -70,7 +81,7 @@ class ToolsTests(unittest.TestCase):
         self.assertEqual(check_report(self.root), [])
 
     def test_explicit_target_commands(self):
-        for profile in ("article", "slides"):
+        for profile in ("article", "blog", "slides"):
             with self.subTest(profile=profile):
                 out = self.root / profile
                 result = subprocess.run(
@@ -80,14 +91,18 @@ class ToolsTests(unittest.TestCase):
                 )
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertTrue((out / f"assets/{profile}.css").is_file())
-                self.assertTrue((out / f"assets/{profile}.js").is_file())
                 source = (out / "index.html").read_text()
-                self.assertIn(f'assets/{profile}.js?v=', source)
+                self.assertIn(f'assets/{profile}.css?v=', source)
+                if profile == "blog":
+                    self.assertNotIn("<script", source)
+                else:
+                    self.assertTrue((out / f"assets/{profile}.js").is_file())
+                    self.assertIn(f'assets/{profile}.js?v=', source)
                 self.assertIn('rel="preload" href="assets/fonts/cmunrm.ttf"', source)
                 self.assertEqual(check_report(out), [])
 
     def test_demolab_version_is_pinned_visible_and_idempotent(self):
-        for profile in ("article", "slides"):
+        for profile in ("article", "blog", "slides"):
             with self.subTest(profile=profile):
                 out = self.root / profile
                 create_report(out, profile)
@@ -149,8 +164,8 @@ class ToolsTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(check_report(out), [])
 
-    def test_both_starters_travel_with_spaces_in_paths(self):
-        for format in ("article", "slides"):
+    def test_starters_travel_with_spaces_in_paths(self):
+        for format in ("article", "blog", "slides"):
             original = self.root / f"original {format}"
             create_report(original, format)
             moved = self.root / f"moved {format}"
@@ -159,8 +174,8 @@ class ToolsTests(unittest.TestCase):
             self.assertEqual(check_report(moved), [])
             self.assertIn("SIL OPEN FONT LICENSE", (moved / "assets/fonts/IBM-OFL.txt").read_text())
 
-    def test_gamma_icons_travel_with_both_exports(self):
-        for profile in ("article", "slides"):
+    def test_gamma_icons_travel_with_all_exports(self):
+        for profile in ("article", "blog", "slides"):
             with self.subTest(profile=profile):
                 source = self.root / profile
                 create_report(source, profile)
@@ -183,6 +198,7 @@ class ToolsTests(unittest.TestCase):
             "from system.reports.matplotlib import style",
             "from importlib import import_module\nimport_module('system.reports.matplotlib.style')",
             "from pathlib import Path\nroot = Path('/old/checkout/demolab/reports')",
+            "from pathlib import Path\nroot = Path('.demolab/tools')",
             "import sys\nsys.path.insert(0, '/old/design/matplotlib')",
             "import os\nos.environ['PYTHONPATH'] = '/old/design'",
         ):
@@ -205,7 +221,7 @@ class ToolsTests(unittest.TestCase):
         self.assertEqual(check_report(out), [])
 
     def test_delivered_examples_regenerate_after_relocation(self):
-        for profile in ("article", "slides"):
+        for profile in ("article", "blog", "slides"):
             with self.subTest(profile=profile):
                 original = self.root / f"original {profile}"
                 moved = self.root / f"relocated {profile}"
@@ -231,7 +247,8 @@ class ToolsTests(unittest.TestCase):
         for source in (
             "from experiments.exp183.code import analyse",
             "import experiments.exp183.code.compute",
-            "from pingstore.core import stage_run",
+            "from experiment_io import stage_run",
+            "from evidence import save_stage",
         ):
             with self.subTest(source=source):
                 (self.root / "figures.py").write_text(source)

@@ -11,7 +11,7 @@ from pprint import pformat
 DEMOLAB_ROOT = Path(__file__).resolve().parents[1]
 DESIGN_ROOT = DEMOLAB_ROOT / "design"
 TEMPLATES_ROOT = DEMOLAB_ROOT / "templates"
-TARGETS = {"article": "html-article", "slides": "html-slides"}
+TARGETS = {"blog": "html-blog", "article": "html-article", "slides": "html-slides"}
 
 
 def demolab_version() -> str:
@@ -42,7 +42,7 @@ def version_assets(out: Path) -> None:
     if not file.exists():
         return
     source = file.read_text(encoding="utf-8")
-    pattern = r'((?:href|src)=")(assets/(?:tokens\.css|base\.css|article\.css|article\.js|slides\.css|slides\.js))(?:\?[^"\s]*)?"'
+    pattern = r'((?:href|src)=")(assets/(?:tokens\.css|base\.css|blog\.css|article\.css|article\.js|slides\.css|slides\.js))(?:\?[^"\s]*)?"'
 
     def replace(match):
         asset = out / match.group(2)
@@ -55,14 +55,16 @@ def version_assets(out: Path) -> None:
 
 
 def copy_assets(out: Path, format: str) -> None:
-    if format not in ("article", "slides"):
-        raise ValueError("Format must be article or slides")
+    if format not in TARGETS:
+        raise ValueError("Format must be article, blog or slides")
     assets = out / "assets"
     assets.mkdir(parents=True, exist_ok=True)
     shutil.copytree(DESIGN_ROOT / "assets/fonts", assets / "fonts", dirs_exist_ok=True)
     for name in ("base.css", "favicon.ico", "favicon.svg"):
         shutil.copyfile(DESIGN_ROOT / "assets" / name, assets / name)
-    names = [f"{format}.css", f"{format}.js"]
+    names = [f"{format}.css"]
+    if format != "blog":
+        names.append(f"{format}.js")
     for name in names:
         source = TEMPLATES_ROOT / TARGETS[format] / name
         shutil.copyfile(source, assets / name)
@@ -102,8 +104,8 @@ def plotting_prelude() -> str:
 
 
 def create_report(out: Path, format: str) -> None:
-    if format not in ("article", "slides"):
-        raise ValueError("Format must be article or slides")
+    if format not in TARGETS:
+        raise ValueError("Format must be article, blog or slides")
     if out.exists() and (not out.is_dir() or any(out.iterdir())):
         raise ValueError("Output directory must be absent or empty; refusing to overwrite files")
     out.mkdir(parents=True, exist_ok=True)

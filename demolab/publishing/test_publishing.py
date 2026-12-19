@@ -1,4 +1,4 @@
-"""Astro publication, export and configuration tests; no scientific execution."""
+"""Static publication, export and configuration tests; no scientific execution."""
 
 import json
 import unittest
@@ -55,6 +55,18 @@ class PublishingTests(unittest.TestCase):
         )
         return load_config(self.file)
 
+    def test_blog_starter_is_distinct_from_an_article(self):
+        from create_report import create_report
+
+        create_report(self.root / "post", "blog")
+        post = dict(id="post", path="post", format="blog", publish=True)
+        config = self.config([post])
+        result = build(config)
+        self.assertEqual(result["reports"][0]["format"], "blog")
+        self.assertTrue((config.output / "post/assets/blog.css").is_file())
+        with self.assertRaisesRegex(ValueError, "format disagrees"):
+            prepare(self.config([dict(post, format="article")]), self.root / "wrong")
+
     def test_default_and_legacy_config(self):
         from contextlib import redirect_stderr
         from io import StringIO
@@ -99,7 +111,7 @@ class PublishingTests(unittest.TestCase):
         self.assertTrue((config.output / ".nojekyll").exists())
         page = (config.output / "index.html").read_text()
         self.assertIn("Research &lt;catalogue&gt;", page)
-        self.assertIn("data-astro-cid", page)
+        self.assertIn("./assets/homepage.css", page)
         self.assertIn('href="./favicon.svg"', page)
         for icon in ("favicon.svg", "favicon.ico"):
             self.assertTrue((config.output / icon).is_file())
@@ -260,14 +272,24 @@ class PublishingTests(unittest.TestCase):
             build(self.config([report]))
         self.assertFalse(config.output.exists())
 
+    def test_legacy_homepage_is_preserved(self):
+        home = self.root / "homepage"
+        home.mkdir()
+        legacy = home / "index.astro"
+        legacy.write_text("custom")
+        with self.assertRaisesRegex(ValueError, "legacy Astro"):
+            self.config([], homepage="homepage")
+        self.assertEqual(legacy.read_text(), "custom")
+        self.assertFalse((home / "index.html").exists())
+
     def test_user_homepage_and_redirects(self):
         report = self.report()
         home = self.root / "home"
         (home / "public").mkdir(parents=True)
         (home / "public/brand.txt").write_text("Local")
-        page = home / "index.astro"
+        page = home / "index.html"
         page.write_text(
-            "<html><body>Custom {Astro.props.catalogue.schema}</body></html>"
+            "<html><body>Custom {{ catalogue.schema }}</body></html>"
         )
         config = self.config([report], homepage="home", redirects={"old/page": "first"})
         build(config)

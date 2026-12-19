@@ -16,7 +16,7 @@ def check_python(file: Path, root: Path) -> list[str]:
     This is a static guard, not a sandbox: relocation checks must cover computed
     paths and custom dynamic loaders too. Never execute submitted code here.
     """
-    platforms = {"system", "demolab"}
+    platforms = {"system", "demolab", ".demolab"}
     label = str(file.relative_to(root))
     try:
         tree = ast.parse(file.read_text(encoding="utf-8"), filename=label)
@@ -37,7 +37,7 @@ def check_python(file: Path, root: Path) -> list[str]:
             issues.append(f"{label}:{node.lineno}: imports from Demolab or its predecessor are forbidden")
         if any(re.match(r"experiments\.exp\d{3}\.code\.(compute|analyse|present|recipe)(?:\.|$)", name) for name in modules):
             issues.append(f"{label}:{node.lineno}: read saved evidence; do not import scientific execution stages or recipe defaults")
-        if isinstance(node, ast.ImportFrom) and (node.module or "").startswith("pingstore") and any(alias.name in {"stage_run", "live_stage"} for alias in node.names):
+        if isinstance(node, ast.ImportFrom) and any(alias.name in {"stage_run", "live_stage", "save_stage"} for alias in node.names):
             issues.append(f"{label}:{node.lineno}: rendering must not create scientific runs")
         if isinstance(node, ast.Attribute) and ast.unparse(node) == "sys.path":
             issues.append(f"{label}:{node.lineno}: use included local modules, not sys.path changes")
