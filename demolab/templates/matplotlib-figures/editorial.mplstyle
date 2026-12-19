@@ -1,0 +1,12 @@
+axes.spines.top: False
+axes.spines.right: False
+axes.grid: False
+axes.linewidth: 0.8
+xtick.direction: out
+ytick.direction: out
+legend.frameon: False
+lines.linewidth: 1.5
+lines.markersize: 4
+svg.fonttype: path
+pdf.fonttype: 42
+savefig.dpi: 180

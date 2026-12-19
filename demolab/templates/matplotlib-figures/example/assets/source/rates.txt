@@ -1,0 +1,42 @@
+import matplotlib.pyplot as plt
+import numpy as np
+COLORS = {'paper': '#ffffff', 'ink': '#20201e', 'muted': '#50504c', 'rule': '#d9d9d5', 'red': '#a52d40', 'blue': '#285c91'}
+
+def subplots(rows=1, cols=1, **kwargs):
+    """Stable 2-D axes array; call inside style(profile)."""
+    return plt.subplots(rows, cols, squeeze=False, layout="constrained", **kwargs)
+
+def spikes(groups):
+    # Same phase groups as the Python tutorial, in milliseconds.
+    return np.arange(0, 200, 20) + (np.arange(20)[:, None] % groups) * (20 // groups)
+
+def rates():
+    fig, axes = subplots()
+    ax = axes[0, 0]
+    for groups, name, colour in [
+        (1, "Together", "ink"),
+        (10, "Pairs", "red"),
+        (20, "Spread", "blue"),
+    ]:
+        counts, edges = np.histogram(spikes(groups), bins=np.arange(0, 201, 5))
+        ax.stairs(
+            counts / (20 * 0.005),
+            edges,
+            baseline=None,
+            label=name,
+            color=COLORS[colour],
+            linestyle={1: "-", 10: "--", 20: ":"}[groups],
+        )
+    ax.set(
+        xlim=(0, 100), ylim=(-5, 245), xlabel="Time (ms)", ylabel="Rate per cell (Hz)"
+    )
+    ax.legend(ncols=3, loc="upper center", fontsize="small")
+    return fig
+
+with plt.rc_context({"figure.figsize": (9, 6.2), "font.size": 18,
+                     "axes.spines.top": False, "axes.spines.right": False,
+                     "legend.frameon": False,
+                     "axes.prop_cycle": plt.cycler(color=list(COLORS[k] for k in ("ink", "red", "blue")))}):
+    fig = rates()
+    fig.savefig("rates.svg")
+    plt.show()

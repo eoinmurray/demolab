@@ -1,0 +1,32 @@
+import matplotlib.pyplot as plt
+import numpy as np
+COLORS = {'paper': '#ffffff', 'ink': '#20201e', 'muted': '#50504c', 'rule': '#d9d9d5', 'red': '#a52d40', 'blue': '#285c91'}
+
+def subplots(rows=1, cols=1, **kwargs):
+    """Stable 2-D axes array; call inside style(profile)."""
+    return plt.subplots(rows, cols, squeeze=False, layout="constrained", **kwargs)
+
+def paired():
+    first = np.array([14, 18, 19, 24, 25, 30, 33, 38])
+    second = first + [4, -2, 6, 8, 3, 5, -4, 3]
+    fig, axes = subplots()
+    ax = axes[0, 0]
+    ax.plot([10, 45], [10, 45], "--", label="Equal rates")
+    ax.scatter(first, second, color=COLORS["red"], s=110)
+    ax.set(
+        xlim=(10, 45),
+        ylim=(10, 45),
+        aspect="equal",
+        xlabel="Before (Hz)",
+        ylabel="After (Hz)",
+    )
+    ax.legend()
+    return fig
+
+with plt.rc_context({"figure.figsize": (9, 6.2), "font.size": 18,
+                     "axes.spines.top": False, "axes.spines.right": False,
+                     "legend.frameon": False,
+                     "axes.prop_cycle": plt.cycler(color=list(COLORS[k] for k in ("ink", "red", "blue")))}):
+    fig = paired()
+    fig.savefig("paired.svg")
+    plt.show()

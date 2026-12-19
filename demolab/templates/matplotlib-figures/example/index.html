@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Twelve plotting recipes with Python source and downloadable figures."><title>Scientific figures with Matplotlib</title>
+<link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preload" href="assets/fonts/cmunbx.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="assets/fonts/cmunrm.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="assets/fonts/IBMPlexSans-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="assets/tokens.css?v=1bacc77e9d8e"><link rel="stylesheet" href="assets/base.css?v=c5cf435534bb"><link rel="stylesheet" href="assets/slides.css?v=e55401e48b9e"><script defer src="assets/slides.js?v=92516d72e132"></script><link rel="stylesheet" href="assets/source.css"><script defer src="assets/source.js"></script><meta name="demolab-version" content="7.2.1"></head>
+<body><a class="skip-link" href="#content">Skip to slides</a><nav class="controls" aria-label="Presentation controls" hidden><output aria-live="polite"></output><button data-previous aria-label="Previous slide">←</button><button data-next aria-label="Next slide">→</button></nav>
+<main class="deck" id="content"><section class="slide slide--title" aria-labelledby="title"><div class="title-layout"><header class="title-intro"><h1 id="title">Scientific figures with Matplotlib</h1><p class="lead">Choose a plot, inspect the Python and download the result.</p><p class="meta">12 recipes · Synthetic data · <a href="figures.py" download="figures.py">Full plotting source</a></p></header></div></section>
+<section class="slide slide--contents" aria-labelledby="deck-contents"><nav class="title-contents" aria-labelledby="deck-contents"><h2 id="deck-contents">Table of Contents</h2><ol class="title-toc" data-title-toc></ol></nav></section>
+<section class="slide slide--figure" aria-labelledby="line">
+<h2 id="line">One continuous signal</h2>
+<figure class="panel-figure" id="figure-1">
+<div class="figure-visual"><span class="figure-number">Figure 1</span>
+<img loading="lazy" decoding="async" src="assets/figures/line.svg" alt="A 40 Hz rhythm completes eight cycles in 200 ms."></div>
+<figcaption class="panel-captions"><section class="panel-caption">
+<h3>Read the period</h3><p>Two adjacent peaks lie 25 ms apart. A line makes that interval easy to see because the samples describe one continuous signal.</p><p>Keep the units on both axes. Joining independent observations would imply an order that the data do not have.</p>
+<div class="source-actions"><button data-dialog="source-line">View Python</button><a href="assets/figures/line.svg" download>SVG</a><a href="assets/figures/line.png" download>PNG</a><a href="assets/figures/line.pdf" download>PDF</a></div>
+</section></figcaption></figure></section>
+<section class="slide slide--figure" aria-labelledby="series">
+<h2 id="series">Comparing two time series</h2>
+<figure class="panel-figure" id="figure-2">
+<div class="figure-visual"><span class="figure-number">Figure 2</span>
+<img loading="lazy" decoding="async" src="assets/figures/series.svg" alt="The dashed curve reaches each peak 5 ms after the solid curve."></div>
+<figcaption class="panel-captions"><section class="panel-caption">
+<h3>Separate timing from amplitude</h3><p>Both traces range from 15 to 45 Hz. The dashed trace is a copy delayed by one fifth of a cycle.</p><p>Keep a common scale. A dashed line remains distinguishable when the two colours print as similar shades of grey.</p>
+<div class="source-actions"><button data-dialog="source-series">View Python</button><a href="assets/figures/series.svg" download>SVG</a><a href="assets/figures/series.png" download>PNG</a><a href="assets/figures/series.pdf" download>PDF</a></div>
+</section></figcaption></figure></section>
+<section class="slide slide--figure" aria-labelledby="paired">
+<h2 id="paired">Paired observations</h2>
+<figure class="panel-figure" id="figure-3">
+<div class="figure-visual"><span class="figure-number">Figure 3</span>
+<img loading="lazy" decoding="async" src="assets/figures/paired.svg" alt="Six points lie above the equality line and two lie below it."></div>
+<figcaption class="panel-captions"><section class="panel-caption">
+<h3>Make the pairing visible</h3><p>Each point represents one cell measured twice. Above the diagonal, the second rate exceeds the first.</p><p>Use identical limits and equal axis scales. The diagonal then represents equal rates at every point.</p>
+<div class="source-actions"><button data-dialog="source-paired">View Python</button><a href="assets/figures/paired.svg" download>SVG</a><a href="assets/figures/paired.png" download>PNG</a><a href="assets/figures/paired.pdf" download>PDF</a></div>
+</section></figcaption></figure></section>
+<section class="slide slide--figure" aria-labelledby="uncertainty">
+<h2 id="uncertainty">Ranges and error bars</h2>
+<figure class="panel-figure" id="figure-4">
+<div class="figure-visual"><span class="figure-number">Figure 4</span>
+<img loading="lazy" decoding="async" src="assets/figures/uncertainty.svg" alt="Four constructed observations at each level give a shaded range and a narrower band of typical variation."></div>
+<figcaption class="panel-captions"><section class="panel-caption">
+<h3>Name the sampling unit</h3><p>Each of four synthetic trials contributes one rate at every input level. The shaded region spans the smallest and largest observations.</p><p>Dots show the mean. Whiskers extend one sample standard deviation (SD) on either side. They describe the spread of trials.</p>
+<div class="source-actions"><button data-dialog="source-uncertainty">View Python</button><a href="assets/figures/uncertainty.svg" download>SVG</a><a href="assets/figures/uncertainty.png" download>PNG</a><a href="assets/figures/uncertainty.pdf" download>PDF</a></div>
+</section></figcaption></figure></section>
+<section class="slide slide--figure" aria-labelledby="heatmap">
+<h2 id="heatmap">Heatmaps and colour scales</h2>
+<figure class="panel-figure" id="figure-5">
+<div class="figure-visual"><span class="figure-number">Figure 5</span>
+<img loading="lazy" decoding="async" src="assets/figures/heatmap.svg" alt="A circular field peaks at the centre and decays with distance."></div>
+<figcaption class="panel-captions"><section class="panel-caption">
+<h3>Preserve the geometry</h3><p>The field extends twice as far horizontally as vertically. Equal distances in millimetres occupy equal space on both axes.</p><p>Fix the colour limits at zero and one when comparing normalised fields. Rescaling each panel separately can hide differences in amplitude.</p>
+<div class="source-actions"><button data-dialog="source-heatmap">View Python</button><a href="assets/figures/heatmap.svg" download>SVG</a><a href="assets/figures/heatmap.png" download>PNG</a><a href="assets/figures/heatmap.pdf" download>PDF</a></div>
+</section></figcaption></figure></section>
+<section class="slide slide--figure" aria-labelledby="raster">
+<h2 id="raster">Neural spike rasters</h2>
+<figure class="panel-figure" id="figure-6">
+<div class="figure-visual"><span class="figure-number">Figure 6</span>
+<img loading="lazy" decoding="async" src="assets/figures/raster.svg" alt="Vertical columns of marks in A become diagonal bands in B."></div>
+<figcaption class="panel-captions"><section class="panel-caption">
+<h3>Read across a row</h3><p>Each tick marks one spike. Each row represents one of 20 cells. In Figure 6A, all cells fire together every 20 ms.</p><p>In Figure 6B, successive cells fire 1 ms apart. Both populations average 50 Hz per cell. The diagonal depends on how the rows are ordered.</p>
+<div class="source-actions"><button data-dialog="source-raster">View Python</button><a href="assets/figures/raster.svg" download>SVG</a><a href="assets/figures/raster.png" download>PNG</a><a href="assets/figures/raster.pdf" download>PDF</a></div>
+</section></figcaption></figure></section>
+<section class="slide slide--figure" aria-labelledby="rates">
+<h2 id="rates">Population firing rates</h2>
+<figure class="panel-figure" id="figure-7">
+<div class="figure-visual"><span class="figure-number">Figure 7</span>
+<img loading="lazy" decoding="async" src="assets/figures/rates.svg" alt="The synchronous population peaks at 200 Hz per cell. The dispersed population stays at 50 Hz."></div>
+<figcaption class="panel-captions"><section class="panel-caption">
+<h3>State the bin width</h3><p>Count all events in each 5 ms bin, then divide by 20 cells and 0.005 seconds. The result is a rate per cell.</p><p>Pairs alternate between 60 and 40 Hz. The spread condition stays at 50 Hz. A 20 ms bin would erase the distinction between all three.</p>
+<div class="source-actions"><button data-dialog="source-rates">View Python</button><a href="assets/figures/rates.svg" download>SVG</a><a href="assets/figures/rates.png" download>PNG</a><a href="assets/figures/rates.pdf" download>PDF</a></div>
+</section></figcaption></figure></section>
+<section class="slide slide--figure" aria-labelledby="spectrum">
+<h2 id="spectrum">Frequency spectra</h2>
+<figure class="panel-figure" id="figure-8">
+<div class="figure-visual"><span class="figure-number">Figure 8</span>
+<img loading="lazy" decoding="async" src="assets/figures/spectrum.svg" alt="One peak at 40 Hz has a rate amplitude of 15 Hz."></div>
+<figcaption class="panel-captions"><section class="panel-caption">
+<h3>Explain the two axes</h3><p>The horizontal axis measures cycles per second. The vertical axis measures the amplitude of the firing-rate modulation.</p><p>We subtract the mean before taking a one-sided Fourier transform. A 200 ms recording gives 5 Hz spacing between frequency bins.</p>
+<div class="source-actions"><button data-dialog="source-spectrum">View Python</button><a href="assets/figures/spectrum.svg" download>SVG</a><a href="assets/figures/spectrum.png" download>PNG</a><a href="assets/figures/spectrum.pdf" download>PDF</a></div>
+</section></figcaption></figure></section>
+<section class="slide slide--figure" aria-labelledby="aligned">
+<h2 id="aligned">Sharing a time axis</h2>
+<figure class="panel-figure" id="figure-9">
+<div class="figure-visual"><span class="figure-number">Figure 9</span>
+<img loading="lazy" decoding="async" src="assets/figures/aligned.svg" alt="Each pair of marks above aligns with a bar of height two below."></div>
+<figcaption class="panel-captions"><section class="panel-caption">
+<h3>Let the reader trace an event</h3><p>Figure 9A shows ten pairs of cells. Figure 9B counts spikes in 1 ms bins. Matching time limits keep the two panels aligned.</p><p>Label time once. Keep the vertical axes independent because a cell index and a spike count measure different things.</p>
+<div class="source-actions"><button data-dialog="source-aligned">View Python</button><a href="assets/figures/aligned.svg" download>SVG</a><a href="assets/figures/aligned.png" download>PNG</a><a href="assets/figures/aligned.pdf" download>PDF</a></div>
+</section></figcaption></figure></section>
+<section class="slide slide--figure" aria-labelledby="panels">
+<h2 id="panels">A four-panel comparison</h2>
+<figure class="panel-figure" id="figure-10">
+<div class="figure-visual"><span class="figure-number">Figure 10</span>
+<img loading="lazy" decoding="async" src="assets/figures/panels.svg" alt="Each successive panel shifts the same oscillation 3 ms to the right."></div>
+<figcaption class="panel-captions"><section class="panel-caption">
+<h3>Vary one quantity</h3><p>Figures 10A–D show the same rate curve delayed by 0, 3, 6 and 9 ms. All four panels share their time and rate limits.</p><p>Put the changing value in each panel title. Shared outer labels leave more room to compare peak positions.</p>
+<div class="source-actions"><button data-dialog="source-panels">View Python</button><a href="assets/figures/panels.svg" download>SVG</a><a href="assets/figures/panels.png" download>PNG</a><a href="assets/figures/panels.pdf" download>PDF</a></div>
+</section></figcaption></figure></section>
+<section class="slide slide--figure" aria-labelledby="sizing">
+<h2 id="sizing">Sizing for articles and slides</h2>
+<figure class="panel-figure" id="figure-11">
+<div class="figure-visual"><span class="figure-number">Figure 11</span>
+<img loading="lazy" decoding="async" src="assets/figures/sizing.svg" alt="The same trace appears with 10 point and 18 point axis labels."></div>
+<figcaption class="panel-captions"><section class="panel-caption">
+<h3>Judge the final display</h3><p>Figure 11A uses 10 pt labels for an article. Figure 11B uses 18 pt labels for a presentation. Both examples appear here on one slide.</p><p>The default canvases measure 7.2 × 4.96 and 9 × 6.2 inches respectively. Inspect the exported labels at the width readers will see.</p>
+<div class="source-actions"><button data-dialog="source-sizing">View Python</button><a href="assets/figures/sizing.svg" download>SVG</a><a href="assets/figures/sizing.png" download>PNG</a><a href="assets/figures/sizing.pdf" download>PDF</a></div>
+</section></figcaption></figure></section>
+<section class="slide slide--figure" aria-labelledby="formats">
+<h2 id="formats">Style and export formats</h2>
+<figure class="panel-figure" id="figure-12">
+<div class="figure-visual"><span class="figure-number">Figure 12</span>
+<img loading="lazy" decoding="async" src="assets/figures/formats.svg" alt="A smooth vector curve runs through a raster layer of red sample markers."></div>
+<figcaption class="panel-captions"><section class="panel-caption">
+<h3>Choose the output</h3><p>SVG keeps the curve sharp in a browser. PDF preserves it for print. PNG renders the whole plot as pixels.</p><p>Here the markers alone are rasterised. This technique keeps dense scatter plots compact. The full plotting script applies local fonts and exports all three formats.</p>
+<div class="source-actions"><button data-dialog="source-formats">View Python</button><a href="assets/figures/formats.svg" download>SVG</a><a href="assets/figures/formats.png" download>PNG</a><a href="assets/figures/formats.pdf" download>PDF</a></div>
+</section></figcaption></figure></section></main>
+<dialog class="source-panel" id="source-line" aria-labelledby="heading-line">
+<h2 id="heading-line">One continuous signal</h2>
+<div class="source-actions"><button data-copy aria-live="polite">Copy</button>
+<a href="assets/source/line.txt" download="line.py">Download line.py</a>
+<form method="dialog"><button autofocus>Close</button></form></div>
+<p>Run <code>uv run python line.py</code> with NumPy and Matplotlib installed. This recipe uses available fonts. The full plotting source uses the deck’s local styles and fonts.</p>
+<pre tabindex="0"><code data-source="line">import matplotlib.pyplot as plt
+import numpy as np
+COLORS = {'paper': '#ffffff', 'ink': '#20201e', 'muted': '#50504c', 'rule': '#d9d9d5', 'red': '#a52d40', 'blue': '#285c91'}
+
+def signal():
+    time = np.arange(200)
+    return time, 30 + 15 * np.cos(2 * np.pi * time / 25)
+
+def subplots(rows=1, cols=1, **kwargs):
+    """Stable 2-D axes array; call inside style(profile)."""
+    return plt.subplots(rows, cols, squeeze=False, layout="constrained", **kwargs)
+
+def line():
+    time, rate = signal()
+    fig, axes = subplots()
+    ax = axes[0, 0]
+    ax.plot(time, rate)
+    ax.set(xlabel="Time (ms)", ylabel="Rate (Hz)", ylim=(0, 50))
+    return fig
+
+with plt.rc_context({"figure.figsize": (9, 6.2), "font.size": 18,
+                     "axes.spines.top": False, "axes.spines.right": False,
+                     "legend.frameon": False,
+                     "axes.prop_cycle": plt.cycler(color=list(COLORS[k] for k in ("ink", "red", "blue")))}):
+    fig = line()
+    fig.savefig("line.svg")
+    plt.show()
+</code></pre></dialog>
+<dialog class="source-panel" id="source-series" aria-labelledby="heading-series">
+<h2 id="heading-series">Comparing two time series</h2>
+<div class="source-actions"><button data-copy aria-live="polite">Copy</button>
+<a href="assets/source/series.txt" download="series.py">Download series.py</a>
+<form method="dialog"><button autofocus>Close</button></form></div>
+<p>Run <code>uv run python series.py</code> with NumPy and Matplotlib installed. This recipe uses available fonts. The full plotting source uses the deck’s local styles and fonts.</p>
+<pre tabindex="0"><code data-source="series">import matplotlib.pyplot as plt
+import numpy as np
+COLORS = {'paper': '#ffffff', 'ink': '#20201e', 'muted': '#50504c', 'rule': '#d9d9d5', 'red': '#a52d40', 'blue': '#285c91'}
+
+def signal():
+    time = np.arange(200)
+    return time, 30 + 15 * np.cos(2 * np.pi * time / 25)
+
+def subplots(rows=1, cols=1, **kwargs):
+    """Stable 2-D axes array; call inside style(profile)."""
+    return plt.subplots(rows, cols, squeeze=False, layout="constrained", **kwargs)
+
+def series():
+    time, rate = signal()
+    fig, axes = subplots()
+    ax = axes[0, 0]
+    ax.plot(time, rate, label="Reference")
+    ax.plot(time, np.roll(rate, 5), "--", label="Delayed by 5 ms")
+    ax.set(xlabel="Time (ms)", ylabel="Rate (Hz)", ylim=(0, 58), xlim=(0, 100))
+    ax.legend(ncols=2, loc="upper center", fontsize="small")
+    return fig
+
+with plt.rc_context({"figure.figsize": (9, 6.2), "font.size": 18,
+                     "axes.spines.top": False, "axes.spines.right": False,
+                     "legend.frameon": False,
+                     "axes.prop_cycle": plt.cycler(color=list(COLORS[k] for k in ("ink", "red", "blue")))}):
+    fig = series()
+    fig.savefig("series.svg")
+    plt.show()
+</code></pre></dialog>
+<dialog class="source-panel" id="source-paired" aria-labelledby="heading-paired">
+<h2 id="heading-paired">Paired observations</h2>
+<div class="source-actions"><button data-copy aria-live="polite">Copy</button>
+<a href="assets/source/paired.txt" download="paired.py">Download paired.py</a>
+<form method="dialog"><button autofocus>Close</button></form></div>
+<p>Run <code>uv run python paired.py</code> with NumPy and Matplotlib installed. This recipe uses available fonts. The full plotting source uses the deck’s local styles and fonts.</p>
+<pre tabindex="0"><code data-source="paired">import matplotlib.pyplot as plt
+import numpy as np
+COLORS = {'paper': '#ffffff', 'ink': '#20201e', 'muted': '#50504c', 'rule': '#d9d9d5', 'red': '#a52d40', 'blue': '#285c91'}
+
+def subplots(rows=1, cols=1, **kwargs):
+    """Stable 2-D axes array; call inside style(profile)."""
+    return plt.subplots(rows, cols, squeeze=False, layout="constrained", **kwargs)
+
+def paired():
+    first = np.array([14, 18, 19, 24, 25, 30, 33, 38])
+    second = first + [4, -2, 6, 8, 3, 5, -4, 3]
+    fig, axes = subplots()
+    ax = axes[0, 0]
+    ax.plot([10, 45], [10, 45], "--", label="Equal rates")
+    ax.scatter(first, second, color=COLORS["red"], s=110)
+    ax.set(
+        xlim=(10, 45),
+        ylim=(10, 45),
+        aspect="equal",
+        xlabel="Before (Hz)",
+        ylabel="After (Hz)",
+    )
+    ax.legend()
+    return fig
+
+with plt.rc_context({"figure.figsize": (9, 6.2), "font.size": 18,
+                     "axes.spines.top": False, "axes.spines.right": False,
+                     "legend.frameon": False,
+                     "axes.prop_cycle": plt.cycler(color=list(COLORS[k] for k in ("ink", "red", "blue")))}):
+    fig = paired()
+    fig.savefig("paired.svg")
+    plt.show()
+</code></pre></dialog>
+<dialog class="source-panel" id="source-uncertainty" aria-labelledby="heading-uncertainty">
+<h2 id="heading-uncertainty">Ranges and error bars</h2>
+<div class="source-actions"><button data-copy aria-live="polite">Copy</button>
+<a href="assets/source/uncertainty.txt" download="uncertainty.py">Download uncertainty.py</a>
+<form method="dialog"><button autofocus>Close</button></form></div>
+<p>Run <code>uv run python uncertainty.py</code> with NumPy and Matplotlib installed. This recipe uses available fonts. The full plotting source uses the deck’s local styles and fonts.</p>
+<pre tabindex="0"><code data-source="uncertainty">import matplotlib.pyplot as plt
+import numpy as np
+COLORS = {'paper': '#ffffff', 'ink': '#20201e', 'muted': '#50504c', 'rule': '#d9d9d5', 'red': '#a52d40', 'blue': '#285c91'}
+
+def subplots(rows=1, cols=1, **kwargs):
+    """Stable 2-D axes array; call inside style(profile)."""
+    return plt.subplots(rows, cols, squeeze=False, layout="constrained", **kwargs)
+
+def uncertainty():
+    x = np.arange(1, 7)
+    values = np.array(
+        [
+            [8, 14, 22, 23, 31, 32],
+            [12, 19, 17, 25, 28, 39],
+            [9, 17, 24, 28, 36, 34],
+            [11, 12, 20, 32, 32, 41],
+        ]
+    )
+    mean = values.mean(axis=0)
+    sd = values.std(axis=0, ddof=1)
+    fig, axes = subplots()
+    ax = axes[0, 0]
+    ax.fill_between(x, values.min(0), values.max(0), alpha=0.16, label="Range")
+    ax.errorbar(
+        x,
+        mean,
+        yerr=sd,
+        color=COLORS["ink"],
+        fmt="o-",
+        capsize=6,
+        markersize=8,
+        label="Mean ± 1 SD",
+    )
+    ax.set(xlabel="Input level", ylabel="Rate (Hz)", xticks=x)
+    ax.legend()
+    return fig
+
+with plt.rc_context({"figure.figsize": (9, 6.2), "font.size": 18,
+                     "axes.spines.top": False, "axes.spines.right": False,
+                     "legend.frameon": False,
+                     "axes.prop_cycle": plt.cycler(color=list(COLORS[k] for k in ("ink", "red", "blue")))}):
+    fig = uncertainty()
+    fig.savefig("uncertainty.svg")
+    plt.show()
+</code></pre></dialog>
+<dialog class="source-panel" id="source-heatmap" aria-labelledby="heading-heatmap">
+<h2 id="heading-heatmap">Heatmaps and colour scales</h2>
+<div class="source-actions"><button data-copy aria-live="polite">Copy</button>
+<a href="assets/source/heatmap.txt" download="heatmap.py">Download heatmap.py</a>
+<form method="dialog"><button autofocus>Close</button></form></div>
+<p>Run <code>uv run python heatmap.py</code> with NumPy and Matplotlib installed. This recipe uses available fonts. The full plotting source uses the deck’s local styles and fonts.</p>
+<pre tabindex="0"><code data-source="heatmap">import matplotlib.pyplot as plt
+import numpy as np
+COLORS = {'paper': '#ffffff', 'ink': '#20201e', 'muted': '#50504c', 'rule': '#d9d9d5', 'red': '#a52d40', 'blue': '#285c91'}
+
+def subplots(rows=1, cols=1, **kwargs):
+    """Stable 2-D axes array; call inside style(profile)."""
+    return plt.subplots(rows, cols, squeeze=False, layout="constrained", **kwargs)
+
+def heatmap():
+    x = np.linspace(-2, 2, 81)
+    y = np.linspace(-1, 1, 41)
+    field = np.exp(-(x[None, :] ** 2 + y[:, None] ** 2))
+    fig, axes = subplots()
+    ax = axes[0, 0]
+    mesh = ax.pcolormesh(x, y, field, shading="nearest", cmap="Greys", vmin=0, vmax=1)
+    ax.set(
+        xlabel="Horizontal position (mm)",
+        ylabel="Vertical position (mm)",
+        aspect="equal",
+    )
+    fig.colorbar(mesh, ax=ax, label="Relative amplitude", shrink=0.75)
+    return fig
+
+with plt.rc_context({"figure.figsize": (9, 6.2), "font.size": 18,
+                     "axes.spines.top": False, "axes.spines.right": False,
+                     "legend.frameon": False,
+                     "axes.prop_cycle": plt.cycler(color=list(COLORS[k] for k in ("ink", "red", "blue")))}):
+    fig = heatmap()
+    fig.savefig("heatmap.svg")
+    plt.show()
+</code></pre></dialog>
+<dialog class="source-panel" id="source-raster" aria-labelledby="heading-raster">
+<h2 id="heading-raster">Neural spike rasters</h2>
+<div class="source-actions"><button data-copy aria-live="polite">Copy</button>
+<a href="assets/source/raster.txt" download="raster.py">Download raster.py</a>
+<form method="dialog"><button autofocus>Close</button></form></div>
+<p>Run <code>uv run python raster.py</code> with NumPy and Matplotlib installed. This recipe uses available fonts. The full plotting source uses the deck’s local styles and fonts.</p>
+<pre tabindex="0"><code data-source="raster">import matplotlib.pyplot as plt
+import numpy as np
+COLORS = {'paper': '#ffffff', 'ink': '#20201e', 'muted': '#50504c', 'rule': '#d9d9d5', 'red': '#a52d40', 'blue': '#285c91'}
+
+def subplots(rows=1, cols=1, **kwargs):
+    """Stable 2-D axes array; call inside style(profile)."""
+    return plt.subplots(rows, cols, squeeze=False, layout="constrained", **kwargs)
+
+def label_panels(axes):
+    for index, ax in enumerate(axes.flat):
+        ax.set_title(chr(65 + index), loc="left", fontweight="bold", pad=12)
+
+def spikes(groups):
+    # Same phase groups as the Python tutorial, in milliseconds.
+    return np.arange(0, 200, 20) + (np.arange(20)[:, None] % groups) * (20 // groups)
+
+def raster():
+    fig, axes = subplots(2, 1, sharex=True, sharey=True)
+    for ax, groups, name, colour in zip(
+        axes.flat, [1, 20], ["Together", "Spread"], ["ink", "blue"], strict=True
+    ):
+        ax.eventplot(spikes(groups), colors=COLORS[colour], linewidths=1.6)
+        ax.set(xlim=(-2, 200), ylabel="Cell index", yticks=[0, 9, 19])
+        ax.set_title(name, loc="right", fontsize="medium")
+    label_panels(axes)
+    axes[-1, 0].set_xlabel("Time (ms)")
+    return fig
+
+with plt.rc_context({"figure.figsize": (9, 6.2), "font.size": 18,
+                     "axes.spines.top": False, "axes.spines.right": False,
+                     "legend.frameon": False,
+                     "axes.prop_cycle": plt.cycler(color=list(COLORS[k] for k in ("ink", "red", "blue")))}):
+    fig = raster()
+    fig.savefig("raster.svg")
+    plt.show()
+</code></pre></dialog>
+<dialog class="source-panel" id="source-rates" aria-labelledby="heading-rates">
+<h2 id="heading-rates">Population firing rates</h2>
+<div class="source-actions"><button data-copy aria-live="polite">Copy</button>
+<a href="assets/source/rates.txt" download="rates.py">Download rates.py</a>
+<form method="dialog"><button autofocus>Close</button></form></div>
+<p>Run <code>uv run python rates.py</code> with NumPy and Matplotlib installed. This recipe uses available fonts. The full plotting source uses the deck’s local styles and fonts.</p>
+<pre tabindex="0"><code data-source="rates">import matplotlib.pyplot as plt
+import numpy as np
+COLORS = {'paper': '#ffffff', 'ink': '#20201e', 'muted': '#50504c', 'rule': '#d9d9d5', 'red': '#a52d40', 'blue': '#285c91'}
+
+def subplots(rows=1, cols=1, **kwargs):
+    """Stable 2-D axes array; call inside style(profile)."""
+    return plt.subplots(rows, cols, squeeze=False, layout="constrained", **kwargs)
+
+def spikes(groups):
+    # Same phase groups as the Python tutorial, in milliseconds.
+    return np.arange(0, 200, 20) + (np.arange(20)[:, None] % groups) * (20 // groups)
+
+def rates():
+    fig, axes = subplots()
+    ax = axes[0, 0]
+    for groups, name, colour in [
+        (1, "Together", "ink"),
+        (10, "Pairs", "red"),
+        (20, "Spread", "blue"),
+    ]:
+        counts, edges = np.histogram(spikes(groups), bins=np.arange(0, 201, 5))
+        ax.stairs(
+            counts / (20 * 0.005),
+            edges,
+            baseline=None,
+            label=name,
+            color=COLORS[colour],
+            linestyle={1: "-", 10: "--", 20: ":"}[groups],
+        )
+    ax.set(
+        xlim=(0, 100), ylim=(-5, 245), xlabel="Time (ms)", ylabel="Rate per cell (Hz)"
+    )
+    ax.legend(ncols=3, loc="upper center", fontsize="small")
+    return fig
+
+with plt.rc_context({"figure.figsize": (9, 6.2), "font.size": 18,
+                     "axes.spines.top": False, "axes.spines.right": False,
+                     "legend.frameon": False,
+                     "axes.prop_cycle": plt.cycler(color=list(COLORS[k] for k in ("ink", "red", "blue")))}):
+    fig = rates()
+    fig.savefig("rates.svg")
+    plt.show()
+</code></pre></dialog>
+<dialog class="source-panel" id="source-spectrum" aria-labelledby="heading-spectrum">
+<h2 id="heading-spectrum">Frequency spectra</h2>
+<div class="source-actions"><button data-copy aria-live="polite">Copy</button>
+<a href="assets/source/spectrum.txt" download="spectrum.py">Download spectrum.py</a>
+<form method="dialog"><button autofocus>Close</button></form></div>
+<p>Run <code>uv run python spectrum.py</code> with NumPy and Matplotlib installed. This recipe uses available fonts. The full plotting source uses the deck’s local styles and fonts.</p>
+<pre tabindex="0"><code data-source="spectrum">import matplotlib.pyplot as plt
+import numpy as np
+COLORS = {'paper': '#ffffff', 'ink': '#20201e', 'muted': '#50504c', 'rule': '#d9d9d5', 'red': '#a52d40', 'blue': '#285c91'}
+
+def signal():
+    time = np.arange(200)
+    return time, 30 + 15 * np.cos(2 * np.pi * time / 25)
+
+def subplots(rows=1, cols=1, **kwargs):
+    """Stable 2-D axes array; call inside style(profile)."""
+    return plt.subplots(rows, cols, squeeze=False, layout="constrained", **kwargs)
+
+def spectrum():
+    time, rate = signal()
+    amplitude = np.abs(np.fft.rfft(rate - rate.mean())) / len(time)
+    amplitude[1:-1] *= 2  # Even length. Leave DC and Nyquist unchanged.
+    freq = np.fft.rfftfreq(len(time), d=0.001)
+    fig, axes = subplots()
+    ax = axes[0, 0]
+    ax.stem(freq[:21], amplitude[:21], basefmt=" ")
+    ax.set(xlabel="Frequency (Hz)", ylabel="Rate amplitude (Hz)", ylim=(0, 17))
+    ax.annotate("40 Hz", (40, 15), xytext=(50, 14), arrowprops=dict(arrowstyle="-&gt;"))
+    return fig
+
+with plt.rc_context({"figure.figsize": (9, 6.2), "font.size": 18,
+                     "axes.spines.top": False, "axes.spines.right": False,
+                     "legend.frameon": False,
+                     "axes.prop_cycle": plt.cycler(color=list(COLORS[k] for k in ("ink", "red", "blue")))}):
+    fig = spectrum()
+    fig.savefig("spectrum.svg")
+    plt.show()
+</code></pre></dialog>
+<dialog class="source-panel" id="source-aligned" aria-labelledby="heading-aligned">
+<h2 id="heading-aligned">Sharing a time axis</h2>
+<div class="source-actions"><button data-copy aria-live="polite">Copy</button>
+<a href="assets/source/aligned.txt" download="aligned.py">Download aligned.py</a>
+<form method="dialog"><button autofocus>Close</button></form></div>
+<p>Run <code>uv run python aligned.py</code> with NumPy and Matplotlib installed. This recipe uses available fonts. The full plotting source uses the deck’s local styles and fonts.</p>
+<pre tabindex="0"><code data-source="aligned">import matplotlib.pyplot as plt
+import numpy as np
+COLORS = {'paper': '#ffffff', 'ink': '#20201e', 'muted': '#50504c', 'rule': '#d9d9d5', 'red': '#a52d40', 'blue': '#285c91'}
+
+def subplots(rows=1, cols=1, **kwargs):
+    """Stable 2-D axes array; call inside style(profile)."""
+    return plt.subplots(rows, cols, squeeze=False, layout="constrained", **kwargs)
+
+def spikes(groups):
+    # Same phase groups as the Python tutorial, in milliseconds.
+    return np.arange(0, 200, 20) + (np.arange(20)[:, None] % groups) * (20 // groups)
+
+def label_panels(axes):
+    for index, ax in enumerate(axes.flat):
+        ax.set_title(chr(65 + index), loc="left", fontweight="bold", pad=12)
+
+def aligned():
+    fig, axes = subplots(2, 1, sharex=True)
+    events = spikes(10)
+    axes[0, 0].eventplot(events, colors=COLORS["ink"])
+    axes[0, 0].set_ylabel("Cell index")
+    counts = np.bincount(events.ravel(), minlength=200)
+    axes[1, 0].bar(np.arange(200), counts, width=0.9, color=COLORS["red"])
+    axes[1, 0].set(
+        xlim=(-1, 40), xlabel="Time (ms)", ylabel="Spikes per ms", yticks=[0, 1, 2]
+    )
+    label_panels(axes)
+    return fig
+
+with plt.rc_context({"figure.figsize": (9, 6.2), "font.size": 18,
+                     "axes.spines.top": False, "axes.spines.right": False,
+                     "legend.frameon": False,
+                     "axes.prop_cycle": plt.cycler(color=list(COLORS[k] for k in ("ink", "red", "blue")))}):
+    fig = aligned()
+    fig.savefig("aligned.svg")
+    plt.show()
+</code></pre></dialog>
+<dialog class="source-panel" id="source-panels" aria-labelledby="heading-panels">
+<h2 id="heading-panels">A four-panel comparison</h2>
+<div class="source-actions"><button data-copy aria-live="polite">Copy</button>
+<a href="assets/source/panels.txt" download="panels.py">Download panels.py</a>
+<form method="dialog"><button autofocus>Close</button></form></div>
+<p>Run <code>uv run python panels.py</code> with NumPy and Matplotlib installed. This recipe uses available fonts. The full plotting source uses the deck’s local styles and fonts.</p>
+<pre tabindex="0"><code data-source="panels">import matplotlib.pyplot as plt
+import numpy as np
+COLORS = {'paper': '#ffffff', 'ink': '#20201e', 'muted': '#50504c', 'rule': '#d9d9d5', 'red': '#a52d40', 'blue': '#285c91'}
+
+def signal():
+    time = np.arange(200)
+    return time, 30 + 15 * np.cos(2 * np.pi * time / 25)
+
+def subplots(rows=1, cols=1, **kwargs):
+    """Stable 2-D axes array; call inside style(profile)."""
+    return plt.subplots(rows, cols, squeeze=False, layout="constrained", **kwargs)
+
+def label_panels(axes):
+    for index, ax in enumerate(axes.flat):
+        ax.set_title(chr(65 + index), loc="left", fontweight="bold", pad=12)
+
+def panels():
+    time, rate = signal()
+    fig, axes = subplots(2, 2, sharex=True, sharey=True)
+    for ax, delay in zip(axes.flat, [0, 3, 6, 9], strict=True):
+        ax.plot(time, np.roll(rate, delay))
+        ax.set(xlim=(0, 50), ylim=(10, 50))
+        ax.set_title(f"{delay} ms", loc="right", fontsize="medium")
+    label_panels(axes)
+    fig.supxlabel("Time (ms)")
+    fig.supylabel("Rate (Hz)")
+    return fig
+
+with plt.rc_context({"figure.figsize": (9, 6.2), "font.size": 18,
+                     "axes.spines.top": False, "axes.spines.right": False,
+                     "legend.frameon": False,
+                     "axes.prop_cycle": plt.cycler(color=list(COLORS[k] for k in ("ink", "red", "blue")))}):
+    fig = panels()
+    fig.savefig("panels.svg")
+    plt.show()
+</code></pre></dialog>
+<dialog class="source-panel" id="source-sizing" aria-labelledby="heading-sizing">
+<h2 id="heading-sizing">Sizing for articles and slides</h2>
+<div class="source-actions"><button data-copy aria-live="polite">Copy</button>
+<a href="assets/source/sizing.txt" download="sizing.py">Download sizing.py</a>
+<form method="dialog"><button autofocus>Close</button></form></div>
+<p>Run <code>uv run python sizing.py</code> with NumPy and Matplotlib installed. This recipe uses available fonts. The full plotting source uses the deck’s local styles and fonts.</p>
+<pre tabindex="0"><code data-source="sizing">import matplotlib.pyplot as plt
+import numpy as np
+COLORS = {'paper': '#ffffff', 'ink': '#20201e', 'muted': '#50504c', 'rule': '#d9d9d5', 'red': '#a52d40', 'blue': '#285c91'}
+
+def signal():
+    time = np.arange(200)
+    return time, 30 + 15 * np.cos(2 * np.pi * time / 25)
+
+def subplots(rows=1, cols=1, **kwargs):
+    """Stable 2-D axes array; call inside style(profile)."""
+    return plt.subplots(rows, cols, squeeze=False, layout="constrained", **kwargs)
+
+def label_panels(axes):
+    for index, ax in enumerate(axes.flat):
+        ax.set_title(chr(65 + index), loc="left", fontweight="bold", pad=12)
+
+def sizing():
+    time, rate = signal()
+    fig, axes = subplots(2, 1, gridspec_kw={"height_ratios": [1, 1.25]})
+    for ax, name, size in zip(axes.flat, ["Article", "Slide"], [10, 18], strict=True):
+        ax.plot(time, rate)
+        ax.set(xlim=(0, 75), ylim=(10, 50))
+        ax.tick_params(labelsize=size)
+        ax.set_xlabel("Time (ms)", fontsize=size)
+        ax.set_ylabel("Rate (Hz)", fontsize=size)
+        ax.set_title(f"{name} · {size} pt", loc="right", fontsize=size)
+    label_panels(axes)
+    return fig
+
+with plt.rc_context({"figure.figsize": (9, 6.2), "font.size": 18,
+                     "axes.spines.top": False, "axes.spines.right": False,
+                     "legend.frameon": False,
+                     "axes.prop_cycle": plt.cycler(color=list(COLORS[k] for k in ("ink", "red", "blue")))}):
+    fig = sizing()
+    fig.savefig("sizing.svg")
+    plt.show()
+</code></pre></dialog>
+<dialog class="source-panel" id="source-formats" aria-labelledby="heading-formats">
+<h2 id="heading-formats">Style and export formats</h2>
+<div class="source-actions"><button data-copy aria-live="polite">Copy</button>
+<a href="assets/source/formats.txt" download="formats.py">Download formats.py</a>
+<form method="dialog"><button autofocus>Close</button></form></div>
+<p>Run <code>uv run python formats.py</code> with NumPy and Matplotlib installed. This recipe uses available fonts. The full plotting source uses the deck’s local styles and fonts.</p>
+<pre tabindex="0"><code data-source="formats">import matplotlib.pyplot as plt
+import numpy as np
+COLORS = {'paper': '#ffffff', 'ink': '#20201e', 'muted': '#50504c', 'rule': '#d9d9d5', 'red': '#a52d40', 'blue': '#285c91'}
+
+def subplots(rows=1, cols=1, **kwargs):
+    """Stable 2-D axes array; call inside style(profile)."""
+    return plt.subplots(rows, cols, squeeze=False, layout="constrained", **kwargs)
+
+def signal():
+    time = np.arange(200)
+    return time, 30 + 15 * np.cos(2 * np.pi * time / 25)
+
+def formats():
+    fig, axes = subplots()
+    ax = axes[0, 0]
+    time, rate = signal()
+    ax.plot(time[:26], rate[:26], label="Vector path")
+    ax.scatter(
+        time[:26],
+        rate[:26],
+        color=COLORS["red"],
+        s=80,
+        rasterized=True,
+        label="Raster layer",
+        zorder=3,
+    )
+    ax.set(xlabel="Time (ms)", ylabel="Rate (Hz)", ylim=(10, 57))
+    ax.legend(ncols=2, loc="upper center", fontsize="small")
+    return fig
+
+with plt.rc_context({"figure.figsize": (9, 6.2), "font.size": 18,
+                     "axes.spines.top": False, "axes.spines.right": False,
+                     "legend.frameon": False,
+                     "axes.prop_cycle": plt.cycler(color=list(COLORS[k] for k in ("ink", "red", "blue")))}):
+    fig = formats()
+    fig.savefig("formats.svg")
+    plt.show()
+</code></pre></dialog><small class="demolab-version" data-demolab-version="7.2.1" aria-label="Demolab version 7.2.1">Demolab v7.2.1</small></body></html>

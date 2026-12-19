@@ -1,0 +1,6 @@
+{
+  "schema": "pinglab.report-evidence/v1",
+  "kind": "synthetic",
+  "description": "Analytic cosine, constructed samples, Gaussian field and fixed phase groups. All inputs are in the plotting script. No biological recordings.",
+  "source": "figures.py"
+}

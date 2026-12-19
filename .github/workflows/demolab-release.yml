@@ -1,0 +1,56 @@
+name: Package Demolab
+on:
+  workflow_dispatch:
+  push:
+    tags: ['demolab-v*']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Archive the tracked platform only
+        run: |
+          version=$(cat demolab/VERSION)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            test "$GITHUB_REF_NAME" = "demolab-v$version"
+          fi
+          git archive --format=tar.gz -o "demolab-$version.tar.gz" HEAD demolab/
+          sha256sum "demolab-$version.tar.gz" > "demolab-$version.tar.gz.sha256"
+          mkdir smoke
+          tar -xzf "demolab-$version.tar.gz" -C smoke
+          echo 'schema_version: 1' > smoke/demolab.yaml
+      - uses: astral-sh/setup-uv@v6
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.2"
+      - name: Test extracted release without research files
+        working-directory: smoke
+        run: |
+          bun install --cwd demolab/docs --frozen-lockfile
+          bun install --cwd demolab/publishing --frozen-lockfile
+          bun run --cwd demolab/docs test
+          bun run --cwd demolab/publishing test
+          bun run --cwd demolab/publishing build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demolab-release
+          path: demolab-*.tar.gz*
+          if-no-files-found: error
+  release:
+    if: github.ref_type == 'tag'
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: demolab-release
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes demolab-*.tar.gz*

@@ -1,0 +1,36 @@
+import matplotlib.pyplot as plt
+import numpy as np
+COLORS = {'paper': '#ffffff', 'ink': '#20201e', 'muted': '#50504c', 'rule': '#d9d9d5', 'red': '#a52d40', 'blue': '#285c91'}
+
+def subplots(rows=1, cols=1, **kwargs):
+    """Stable 2-D axes array; call inside style(profile)."""
+    return plt.subplots(rows, cols, squeeze=False, layout="constrained", **kwargs)
+
+def spikes(groups):
+    # Same phase groups as the Python tutorial, in milliseconds.
+    return np.arange(0, 200, 20) + (np.arange(20)[:, None] % groups) * (20 // groups)
+
+def label_panels(axes):
+    for index, ax in enumerate(axes.flat):
+        ax.set_title(chr(65 + index), loc="left", fontweight="bold", pad=12)
+
+def aligned():
+    fig, axes = subplots(2, 1, sharex=True)
+    events = spikes(10)
+    axes[0, 0].eventplot(events, colors=COLORS["ink"])
+    axes[0, 0].set_ylabel("Cell index")
+    counts = np.bincount(events.ravel(), minlength=200)
+    axes[1, 0].bar(np.arange(200), counts, width=0.9, color=COLORS["red"])
+    axes[1, 0].set(
+        xlim=(-1, 40), xlabel="Time (ms)", ylabel="Spikes per ms", yticks=[0, 1, 2]
+    )
+    label_panels(axes)
+    return fig
+
+with plt.rc_context({"figure.figsize": (9, 6.2), "font.size": 18,
+                     "axes.spines.top": False, "axes.spines.right": False,
+                     "legend.frameon": False,
+                     "axes.prop_cycle": plt.cycler(color=list(COLORS[k] for k in ("ink", "red", "blue")))}):
+    fig = aligned()
+    fig.savefig("aligned.svg")
+    plt.show()

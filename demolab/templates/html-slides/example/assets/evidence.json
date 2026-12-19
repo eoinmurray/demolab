@@ -1,0 +1,7 @@
+{
+  "schema": "pinglab.report-evidence/v1",
+  "kind": "synthetic",
+  "description": "Analytic curves, spatial fields and independent seeded normal samples; no experimental dataset.",
+  "seed": 42,
+  "source": "figures.py"
+}

@@ -1,0 +1,158 @@
+---
+import Prompt from '../components/Prompt.astro';
+import { cards } from '../cards';
+import { templates } from '../templates';
+import version from '../../../VERSION?raw';
+import { colors, fonts } from '../../../design/tokens.json';
+
+const theme = Object.fromEntries([
+  ...Object.entries(colors).map(([key, value]) => [`--${key}`, value]),
+  ...Object.entries(fonts).map(([key, value]) => [`--font-${key}`, `"${value}"`]),
+]);
+
+const repo = 'https://github.com/eoinmurray/demolab';
+const wave = Array.from({ length: 361 }, (_, x) => {
+  const offset = (x - 180) / 60;
+  const y = 60 - 51 * Math.exp(-(offset ** 2) / 2) * Math.cos(7 * offset);
+  return `${x},${y.toFixed(2)}`;
+}).join(' ');
+---
+<!doctype html>
+<html lang="en" style={theme}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="demolab-version" content={version.trim()} />
+  <title>Demolab · Scientific templates for coding agents</title>
+  <meta name="description" content="Browse scientific templates, preview real examples and copy prompts for your coding agent." />
+  <link rel="icon" href="/design/favicon.svg" />
+  <link rel="stylesheet" href="/design/base.css" />
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <nav class="meta" aria-label="Main">
+    <a class="brand" href="/">Demolab</a>
+    <a href="#templates">Templates</a>
+    <a href="#principles">Principles</a>
+    <a href={repo}>Demolab on GitHub ↗</a>
+  </nav>
+  <main id="content">
+    <header>
+      <div>
+        <h1>Demolab</h1>
+        <p>Opinionated templates for coding agents to copy and adapt for scientific work.</p>
+      </div>
+      <svg class="wave" viewBox="0 0 360 120" aria-hidden="true">
+        <defs>
+          <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+            <path d="M0 20V0H20" stroke="var(--rule)" fill="none" />
+          </pattern>
+        </defs>
+        <rect width="360" height="120" fill="url(#grid)" />
+        <polyline points={wave} fill="none" stroke="var(--red)" stroke-width="2" />
+      </svg>
+    </header>
+    <section class="start" aria-label="Get started">
+      <Prompt label="Getting started" text="Check whether this project includes Demolab. If it’s missing, read https://github.com/eoinmurray/demolab/blob/main/demolab/UPDATE.md. Ask what I want to produce, recommend a template and show me its example. Wait for my approval before making changes." />
+      <a class="browse meta" href="#templates">Browse the templates ↓</a>
+    </section>
+    <section aria-labelledby="workflow">
+      <h2 id="workflow">How it works</h2>
+      <ol>
+        <li><h3>Choose</h3>Preview an example and copy its prompt into your coding agent.</li>
+        <li><h3>Adapt</h3>Give the agent your material. It works on a local copy you can edit.</li>
+        <li><h3>Check</h3>Review the output against your sources and open the export before sharing.</li>
+      </ol>
+    </section>
+    <section aria-labelledby="templates">
+      <h2 id="templates">Templates</h2>
+      {templates.map(({ name, href, slug }) => {
+        const card = cards[name];
+        if (!card) return <p><a href={href}>{name} guide</a></p>;
+        return (
+          <article id={name} aria-labelledby={`${slug}-title`}>
+            <div class="overview">
+              <div>
+                <h3 id={`${slug}-title`}>{card.title}</h3>
+                <p>{card.description}</p>
+                <p>{card.when}</p>
+                <div class="links meta">
+                  <a href={href} aria-label={`View example for ${card.title}`}>View example →</a>
+                  <a href={`/${slug}.txt`} aria-label={`Read guide for ${card.title}`}>Read guide</a>
+                </div>
+              </div>
+              <a class="preview" href={href} aria-label={`Open ${card.title} example`}>
+                <img src={card.image ?? `/previews/${slug}.png`} alt={card.alt} loading="lazy" />
+              </a>
+            </div>
+            <Prompt label={name} text={card.prompt} />
+          </article>
+        );
+      })}
+    </section>
+    <section class="principles" aria-labelledby="principles">
+      <h2 id="principles">Design principles</h2>
+      <p><strong>Keep the evidence traceable.</strong> Save recordings separately from analysis so you can check how a result was calculated and redraw a figure without repeating the experiment.</p>
+      <p><strong>Own the result.</strong> Work on copies you control. Export articles and slides with their fonts, figures and other assets so readers can open them offline.</p>
+    </section>
+  </main>
+  <footer class="meta">
+    <span>Demolab v{version.trim()} · <a href={repo}>Source</a></span>
+    <a href={`${repo}/blob/main/LICENSE`}>MIT licence</a>
+    <a href={`${repo}/issues`}>Report an issue</a>
+  </footer>
+</body>
+</html>
+<style is:global>
+  body { width:min(90%, 54rem); margin:auto }
+  h1, h2, h3, p, ol, li { margin:0 }
+  section { margin-bottom:clamp(2.5rem, 6vw, 4rem) }
+  h2 { font-size:1.75rem; margin-bottom:1.2rem; scroll-margin-top:1rem }
+  nav, header, footer, .links, .prompt-bar { display:flex; align-items:center; gap:1.3rem }
+  nav, footer { flex-wrap:wrap; padding:1.2rem 0 }
+  nav { border-bottom:1px solid var(--rule) }
+  nav a { color:var(--ink); text-decoration:none }
+  .brand { margin-right:auto; font:bold 1.25rem var(--font-heading), serif }
+  header { justify-content:space-between; margin:clamp(2.5rem, 6vw, 4rem) 0 2rem }
+  h1 { font-size:clamp(3rem, 7vw, 4.5rem); line-height:1; letter-spacing:-.04em }
+  header p { margin-top:.8rem; font-size:1.28rem; line-height:1.35; max-width:27rem; text-wrap:balance }
+  .wave { width:35%; flex:none }
+  .prompt { padding:1rem 1.35rem; background:color-mix(in srgb, var(--rule) 17%, var(--paper)); border-left:2px solid var(--red) }
+  .prompt-bar { justify-content:space-between; gap:.5rem; margin-bottom:.55rem; flex-wrap:wrap }
+  .prompt-bar span:first-child { font-weight:bold; color:var(--ink) }
+  .prompt p { line-height:1.5; user-select:text }
+  .prompt button { border-color:var(--red); color:var(--red); padding:.25rem .7rem }
+  .prompt button:hover { color:var(--paper); background:var(--red) }
+  .browse { display:inline-block; margin-top:1rem; color:var(--red); font-size:.9rem }
+  ol { display:grid; grid-template-columns:repeat(3, 1fr); gap:2rem; padding:0; list-style:none; counter-reset:step }
+  li { border-top:1px solid var(--rule); padding:1rem 0 0; line-height:1.45; color:var(--muted); counter-increment:step }
+  li h3 { margin-bottom:.55rem; font-size:1.22rem; color:var(--ink) }
+  li h3::before { content:counter(step, decimal-leading-zero); margin-right:.6rem; color:var(--red); font:.85rem var(--font-ui),sans-serif }
+  article { padding:clamp(1.2rem, 3.5vw, 2.2rem); margin-bottom:2rem; border:1px solid var(--rule); border-top:2px solid var(--ink); break-inside:avoid }
+  .overview { display:grid; grid-template-columns:1fr 1fr; gap:2rem; align-items:center; margin-bottom:1.6rem }
+  article h3 { font-size:1.6rem; letter-spacing:-.02em }
+  .overview p, .principles p { margin-top:.7rem; line-height:1.5 }
+  .overview p + p { color:var(--muted) }
+  .links { margin-top:1rem; flex-wrap:wrap; font-size:.87rem }
+  .links a:first-child { font-weight:bold }
+  .preview { border:1px solid var(--rule); display:block }
+  .preview:hover { border-color:var(--blue) }
+  .preview img { display:block; width:100%; aspect-ratio:1.6; object-fit:contain }
+  a:is(:hover, :focus-visible) { color:var(--blue) }
+  .principles { max-width:40rem }
+  footer { border-top:1px solid var(--rule); margin-bottom:1.5rem }
+  footer span { margin-right:auto }
+  @media (max-width:760px) {
+    nav, footer, .links { gap:.7rem 1rem }
+    .brand { width:100% }
+    .wave { display:none }
+    header p { font-size:1.12rem }
+    ol, .overview { grid-template-columns:1fr; gap:1.2rem }
+    .prompt { padding:.9rem }
+    .prompt p, article p { font-size:.95rem }
+    article { padding:1rem; margin-bottom:1.4rem }
+    article h3 { font-size:1.4rem }
+    footer span { width:100% }
+  }
+  @media print { .prompt button, .browse, nav { display:none } }
+</style>

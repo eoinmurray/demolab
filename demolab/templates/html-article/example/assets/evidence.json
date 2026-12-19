@@ -1,0 +1,40 @@
+{
+  "schema": "pinglab.report-evidence/v1",
+  "kind": "synthetic",
+  "description": "Analytic signals, spatial field, normal samples, jittered events and illustrative connectivity.",
+  "seed": 42,
+  "event_seed": 43,
+  "source": "figures.py",
+  "connectivity": [
+    [
+      0.2,
+      0.35
+    ],
+    [
+      0.4,
+      0.15
+    ]
+  ],
+  "sample_summary": {
+    "means_hz": [
+      14.689266500127394,
+      15.198604201138997,
+      0.5093377010116014
+    ],
+    "intervals_hz": [
+      [
+        13.825728845949918,
+        15.55280415430487
+      ],
+      [
+        14.564841133868969,
+        15.832367268409024
+      ],
+      [
+        -0.41120565070335213,
+        1.4298810527265549
+      ]
+    ],
+    "difference_t": 1.3083493328396367
+  }
+}

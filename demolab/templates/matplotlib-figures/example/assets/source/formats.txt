@@ -1,0 +1,37 @@
+import matplotlib.pyplot as plt
+import numpy as np
+COLORS = {'paper': '#ffffff', 'ink': '#20201e', 'muted': '#50504c', 'rule': '#d9d9d5', 'red': '#a52d40', 'blue': '#285c91'}
+
+def subplots(rows=1, cols=1, **kwargs):
+    """Stable 2-D axes array; call inside style(profile)."""
+    return plt.subplots(rows, cols, squeeze=False, layout="constrained", **kwargs)
+
+def signal():
+    time = np.arange(200)
+    return time, 30 + 15 * np.cos(2 * np.pi * time / 25)
+
+def formats():
+    fig, axes = subplots()
+    ax = axes[0, 0]
+    time, rate = signal()
+    ax.plot(time[:26], rate[:26], label="Vector path")
+    ax.scatter(
+        time[:26],
+        rate[:26],
+        color=COLORS["red"],
+        s=80,
+        rasterized=True,
+        label="Raster layer",
+        zorder=3,
+    )
+    ax.set(xlabel="Time (ms)", ylabel="Rate (Hz)", ylim=(10, 57))
+    ax.legend(ncols=2, loc="upper center", fontsize="small")
+    return fig
+
+with plt.rc_context({"figure.figsize": (9, 6.2), "font.size": 18,
+                     "axes.spines.top": False, "axes.spines.right": False,
+                     "legend.frameon": False,
+                     "axes.prop_cycle": plt.cycler(color=list(COLORS[k] for k in ("ink", "red", "blue")))}):
+    fig = formats()
+    fig.savefig("formats.svg")
+    plt.show()

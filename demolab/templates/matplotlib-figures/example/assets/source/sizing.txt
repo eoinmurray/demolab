@@ -1,0 +1,36 @@
+import matplotlib.pyplot as plt
+import numpy as np
+COLORS = {'paper': '#ffffff', 'ink': '#20201e', 'muted': '#50504c', 'rule': '#d9d9d5', 'red': '#a52d40', 'blue': '#285c91'}
+
+def signal():
+    time = np.arange(200)
+    return time, 30 + 15 * np.cos(2 * np.pi * time / 25)
+
+def subplots(rows=1, cols=1, **kwargs):
+    """Stable 2-D axes array; call inside style(profile)."""
+    return plt.subplots(rows, cols, squeeze=False, layout="constrained", **kwargs)
+
+def label_panels(axes):
+    for index, ax in enumerate(axes.flat):
+        ax.set_title(chr(65 + index), loc="left", fontweight="bold", pad=12)
+
+def sizing():
+    time, rate = signal()
+    fig, axes = subplots(2, 1, gridspec_kw={"height_ratios": [1, 1.25]})
+    for ax, name, size in zip(axes.flat, ["Article", "Slide"], [10, 18], strict=True):
+        ax.plot(time, rate)
+        ax.set(xlim=(0, 75), ylim=(10, 50))
+        ax.tick_params(labelsize=size)
+        ax.set_xlabel("Time (ms)", fontsize=size)
+        ax.set_ylabel("Rate (Hz)", fontsize=size)
+        ax.set_title(f"{name} · {size} pt", loc="right", fontsize=size)
+    label_panels(axes)
+    return fig
+
+with plt.rc_context({"figure.figsize": (9, 6.2), "font.size": 18,
+                     "axes.spines.top": False, "axes.spines.right": False,
+                     "legend.frameon": False,
+                     "axes.prop_cycle": plt.cycler(color=list(COLORS[k] for k in ("ink", "red", "blue")))}):
+    fig = sizing()
+    fig.savefig("sizing.svg")
+    plt.show()

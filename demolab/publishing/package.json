@@ -1,0 +1,16 @@
+{
+  "name": "demolab-report-catalogue",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun scripts/publish.ts dev",
+    "build": "bun scripts/publish.ts build",
+    "preview": "bun scripts/publish.ts preview",
+    "test": "bun test scripts/live-reports.test.ts && uv run --locked --project . python -m unittest discover -s . -p 'test_*.py'"
+  },
+  "dependencies": {
+    "astro": "7.3.8",
+    "vite": "8.4.4"
+  }
+}

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="A practical guide to drawing, timing and explaining scientific motion."><title>Scientific animation</title>
+<link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/tokens.css?v=1bacc77e9d8e"><link rel="stylesheet" href="assets/base.css?v=c5cf435534bb"><link rel="stylesheet" href="assets/slides.css?v=e55401e48b9e"><script defer src="assets/slides.js?v=92516d72e132"></script><link rel="stylesheet" href="assets/vendor/katex.min.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<script defer src="assets/vendor/anime.umd.min.js"></script>
+<script defer src="assets/vendor/katex.min.js"></script>
+<script defer src="assets/geometry.js"></script>
+<script defer src="assets/lesson.js"></script><meta name="demolab-version" content="7.2.0"></head>
+<body><a class="skip-link" href="#content">Skip to slides</a><nav class="controls" aria-label="Presentation controls" hidden><output aria-live="polite"></output><button data-previous aria-label="Previous slide">←</button><button data-next aria-label="Next slide">→</button></nav>
+<main class="deck" id="content">
+  <section class="slide slide--title" aria-labelledby="title">
+    <div class="title-layout">
+      <header class="title-intro">
+        <h1 id="title">Scientific animation</h1>
+        <p class="lead">How to guide the eye from a moving point to a changing flow field.</p>
+        <p class="meta">Eoin Murray · <time datetime="2026-12-19">19 December 2026</time></p>
+      </header>
+    </div>
+  </section>
+  <section class="slide" aria-labelledby="path" data-duration="5000">
+    <h2 id="path">Leave a trace when the route matters</h2>
+    <p>A moving point shows where an object is. A line shows where it has been. Drag the slider backwards and watch Canvas redraw the path up to the selected position.</p>
+    <canvas aria-label="A point follows a curved route. The solid line records the distance travelled along the curve and the dotted line shows the remaining route."></canvas>
+  </section>
+  <section class="slide" aria-labelledby="timing" data-duration="6000">
+    <h2 id="timing">Timing changes the speed you see</h2>
+    <p>Pause a quarter of the way through. Both dots share an Anime.js clock, but the lower dot eases into motion. Use easing to move labels. Keep measured events on a linear clock.</p>
+    <canvas aria-label="Equal time intervals give equal spacing at constant speed. With easing, the positions bunch up at both ends."></canvas>
+  </section>
+  <section class="slide" aria-labelledby="orbit" data-duration="6500">
+    <h2 id="orbit">Anchor a rotation to its centre</h2>
+    <p>Keep the centre fixed and vary just the angle. Canvas draws the radius and its tip from the same angle, so they stay together even when you scrub backwards.</p>
+    <canvas aria-label="A fixed radius sweeps out a circle. Quarter turns mark the distance around the orbit."></canvas>
+  </section>
+  <section class="slide" aria-labelledby="components" data-duration="6000">
+    <h2 id="components">Attach measurements to the drawing</h2>
+    <p>Project the tip onto the axes. The horizontal coordinate <i>x</i> and vertical coordinate <i>y</i> depend on the angle <i>θ</i> from the positive horizontal axis. Use KaTeX for the fixed equations and Canvas for the moving guides.</p>
+    <div class="measurement">
+    <canvas aria-label="Blue and red projections of a unit radius update beside the values of cosine and sine."></canvas>
+    <div class="math"><span>x=\cos\theta</span><span>y=\sin\theta</span></div>
+    </div>
+  </section>
+  <section class="slide" aria-labelledby="traces" data-duration="8000">
+    <h2 id="traces">Link the diagram and the plot</h2>
+    <p>Use one angle to position the tip and draw both curves. Stop at 90° and compare the vertical projection with the sine peak. Matching colours and line styles help readers follow each coordinate.</p>
+    <canvas aria-label="A rotating unit vector draws cosine and sine against angle. Sine peaks a quarter turn after cosine."></canvas>
+  </section>
+  <section class="slide" aria-labelledby="phase" data-duration="7500">
+    <h2 id="phase">Show a phase difference with a shared clock</h2>
+    <p>Copy the oscillator and start the second one a quarter turn behind. Draw both heights against the same angle. The gap between peaks stays fixed because both markers turn at the same speed.</p>
+    <canvas aria-label="Two rotating points run at equal speeds with a quarter-turn offset. Their vertical coordinates make waves with peaks 90 degrees apart."></canvas>
+  </section>
+  <section class="slide" aria-labelledby="wave" data-duration="8500">
+    <h2 id="wave">Repeat one motion to reveal a travelling wave</h2>
+    <p>Delay each oscillator slightly more than its neighbour. Follow the red point as a crest passes. A fixed vertical guide shows that the point moves up and down while the wave travels to the right.</p>
+    <canvas aria-label="A row of oscillators moves vertically. A highlighted particle stays at the same horizontal position while the labelled crest advances."></canvas>
+  </section>
+  <section class="slide" aria-labelledby="tangent" data-duration="7000">
+    <h2 id="tangent">Use an arrow to distinguish velocity from position</h2>
+    <p>Return to one circle. Draw the position vector from the centre and the velocity vector from the moving tip. A right-angle mark highlights the tangent direction.</p>
+    <canvas aria-label="The radius and tangent of a circular orbit remain perpendicular. A separate view shows the two directions at the tip."></canvas>
+  </section>
+  <section class="slide" aria-labelledby="field" data-duration="7500">
+    <h2 id="field">Sample the velocity at many positions</h2>
+    <p>Place an arrow at each grid point. Give every arrow the same scale so length shows speed. In this rotating flow, a point farther from the centre covers more ground in the same time.</p>
+    <canvas aria-label="A velocity field surrounds a centre of rotation. Two markers at different radii cover the same angle. The outer marker travels twice as far."></canvas>
+  </section>
+  <section class="slide" aria-labelledby="steady" data-duration="8500">
+    <h2 id="steady">Use tracers to show where a flow leads</h2>
+    <p>Release particles into two steady vortices. A streamline follows the local arrows at one instant. The red tracer follows that same curve over time because the field stays fixed.</p>
+    <canvas aria-label="Two counter-rotating vortices carry particles in closed loops. A red path follows the dashed streamline through the tracer."></canvas>
+  </section>
+  <section class="slide" aria-labelledby="gyre" data-duration="12500">
+    <h2 id="gyre">Separate the present flow from its history</h2>
+    <p>Now let the boundary between the vortices oscillate. Pause and compare the red trail with the dashed streamline. Step the particle through the changing field, but freeze the field to draw the streamline.</p>
+    <canvas aria-label="Thousands of tracers move in a time-dependent double gyre. The marked particle’s path diverges from the instantaneous streamline."></canvas>
+  </section>
+</main>
+<small class="demolab-version" data-demolab-version="7.2.0" aria-label="Demolab version 7.2.0">Demolab v7.2.0</small></body></html>

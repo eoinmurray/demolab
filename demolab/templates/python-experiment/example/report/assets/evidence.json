@@ -1,0 +1,6 @@
+{
+  "schema": "pinglab.report-evidence/v1",
+  "kind": "synthetic",
+  "description": "Constructed spike times for 20 cells and 10 cycles of 20 ms. One, ten or twenty equally spaced phase groups. No recorded biological data.",
+  "source": "assets/source/compute.txt"
+}

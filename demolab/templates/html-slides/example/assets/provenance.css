@@ -1,0 +1,13 @@
+.title-provenance {
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px 36px;
+  margin:24px 0 0;
+  padding-top:20px;
+  border-top:1px solid var(--rule);
+  font:20px/1.4 var(--font-ui),sans-serif;
+}
+.title-provenance div {display:flex;align-items:baseline;gap:10px}
+.title-provenance dt {color:var(--muted)}
+.title-provenance dd {margin:0}
+.title-provenance code {font:inherit}

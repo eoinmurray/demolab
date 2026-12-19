@@ -1,0 +1,4 @@
+.build/
+.publishing.lock
+.DS_Store
+*.tar.gz*

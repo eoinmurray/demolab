@@ -1,0 +1,6 @@
+{
+  "schema": "pinglab.report-evidence/v1",
+  "kind": "synthetic",
+  "description": "Analytical geometry and deterministic tracer paths in prescribed velocity fields. No experimental measurements.",
+  "source": "assets/geometry.js"
+}

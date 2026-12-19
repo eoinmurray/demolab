@@ -1,0 +1,35 @@
+import matplotlib.pyplot as plt
+import numpy as np
+COLORS = {'paper': '#ffffff', 'ink': '#20201e', 'muted': '#50504c', 'rule': '#d9d9d5', 'red': '#a52d40', 'blue': '#285c91'}
+
+def signal():
+    time = np.arange(200)
+    return time, 30 + 15 * np.cos(2 * np.pi * time / 25)
+
+def subplots(rows=1, cols=1, **kwargs):
+    """Stable 2-D axes array; call inside style(profile)."""
+    return plt.subplots(rows, cols, squeeze=False, layout="constrained", **kwargs)
+
+def label_panels(axes):
+    for index, ax in enumerate(axes.flat):
+        ax.set_title(chr(65 + index), loc="left", fontweight="bold", pad=12)
+
+def panels():
+    time, rate = signal()
+    fig, axes = subplots(2, 2, sharex=True, sharey=True)
+    for ax, delay in zip(axes.flat, [0, 3, 6, 9], strict=True):
+        ax.plot(time, np.roll(rate, delay))
+        ax.set(xlim=(0, 50), ylim=(10, 50))
+        ax.set_title(f"{delay} ms", loc="right", fontsize="medium")
+    label_panels(axes)
+    fig.supxlabel("Time (ms)")
+    fig.supylabel("Rate (Hz)")
+    return fig
+
+with plt.rc_context({"figure.figsize": (9, 6.2), "font.size": 18,
+                     "axes.spines.top": False, "axes.spines.right": False,
+                     "legend.frameon": False,
+                     "axes.prop_cycle": plt.cycler(color=list(COLORS[k] for k in ("ink", "red", "blue")))}):
+    fig = panels()
+    fig.savefig("panels.svg")
+    plt.show()

@@ -1,0 +1,35 @@
+import matplotlib.pyplot as plt
+import numpy as np
+COLORS = {'paper': '#ffffff', 'ink': '#20201e', 'muted': '#50504c', 'rule': '#d9d9d5', 'red': '#a52d40', 'blue': '#285c91'}
+
+def subplots(rows=1, cols=1, **kwargs):
+    """Stable 2-D axes array; call inside style(profile)."""
+    return plt.subplots(rows, cols, squeeze=False, layout="constrained", **kwargs)
+
+def label_panels(axes):
+    for index, ax in enumerate(axes.flat):
+        ax.set_title(chr(65 + index), loc="left", fontweight="bold", pad=12)
+
+def spikes(groups):
+    # Same phase groups as the Python tutorial, in milliseconds.
+    return np.arange(0, 200, 20) + (np.arange(20)[:, None] % groups) * (20 // groups)
+
+def raster():
+    fig, axes = subplots(2, 1, sharex=True, sharey=True)
+    for ax, groups, name, colour in zip(
+        axes.flat, [1, 20], ["Together", "Spread"], ["ink", "blue"], strict=True
+    ):
+        ax.eventplot(spikes(groups), colors=COLORS[colour], linewidths=1.6)
+        ax.set(xlim=(-2, 200), ylabel="Cell index", yticks=[0, 9, 19])
+        ax.set_title(name, loc="right", fontsize="medium")
+    label_panels(axes)
+    axes[-1, 0].set_xlabel("Time (ms)")
+    return fig
+
+with plt.rc_context({"figure.figsize": (9, 6.2), "font.size": 18,
+                     "axes.spines.top": False, "axes.spines.right": False,
+                     "legend.frameon": False,
+                     "axes.prop_cycle": plt.cycler(color=list(COLORS[k] for k in ("ink", "red", "blue")))}):
+    fig = raster()
+    fig.savefig("raster.svg")
+    plt.show()

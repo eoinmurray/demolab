@@ -1,0 +1,27 @@
+.slide:has(canvas) h2 {font-size:42px;line-height:1.16;margin:0 0 16px}
+.slide:has(canvas) p {font-size:26px;line-height:1.35;min-height:74px;margin:0;text-wrap:pretty}
+canvas {display:block;width:100%;margin:8px 0}
+.definition {top:325px;font:19px var(--font-ui),sans-serif;color:var(--muted)}
+.transport {display:flex;align-items:center;gap:22px;margin-top:auto;border-top:1px solid var(--rule);padding-top:10px;font:19px var(--font-ui),sans-serif}
+.transport button {display:flex;align-items:center;gap:12px;width:108px;border:0;padding:10px 4px;color:var(--ink)}
+.transport button::before {content:'';border:8px solid transparent;border-left:13px solid currentColor;border-right:none;width:0}
+.transport button[data-action="Pause"]::before {border:solid currentColor;border-width:0 4px;width:5px;height:16px}
+.transport button:hover {color:var(--blue)}
+.transport input {appearance:none;height:40px;margin:0;flex:1;cursor:pointer;background:linear-gradient(to right,var(--blue) var(--played),var(--rule) var(--played)) center / 100% 2px no-repeat}
+.transport input::-webkit-slider-thumb {appearance:none;border:3px solid var(--blue);background:white;border-radius:50%;height:16px;width:16px}
+.transport input::-moz-range-thumb {border:3px solid var(--blue);background:white;border-radius:50%;height:10px;width:10px}
+.transport :focus-visible {outline:2px solid var(--blue);outline-offset:3px}
+.transport output {min-width:94px;text-align:right;font-variant-numeric:tabular-nums}
+.transport small {color:var(--muted);font-size:17px;border-left:1px solid var(--rule);padding-left:22px}
+@media print {
+  .slide,.slide[hidden]{position:relative;inset:auto}
+  .transport {display:none}
+  .slide:has(canvas) h2 {font-size:24pt}
+  .slide:has(canvas) p {font-size:15pt;min-height:60px}
+}
+.measurement {position:relative;margin:8px 0;container-type:inline-size}
+.measurement canvas {margin:0}
+.math {position:absolute;inset:0;pointer-events:none}
+.math > span {position:absolute;left:55.87%;top:34.8%;transform:translateY(-50%);color:var(--blue);font-size:2.6cqw}
+.math > span+span {top:57.2%;color:var(--red)}
+@media print {.deck:focus {outline:none}}
