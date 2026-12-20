@@ -2,3 +2,5 @@
 .publishing.lock
 .DS_Store
 *.tar.gz*
+**/.venv/
+**/__pycache__/

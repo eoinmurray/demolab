@@ -14,12 +14,13 @@ jobs:
           persist-credentials: false
       - name: Archive the tracked platform only
         run: |
-          version=$(cat demolab/VERSION)
+          version=$(cat VERSION)
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
             test "$GITHUB_REF_NAME" = "demolab-v$version"
           fi
-          git archive --format=tar.gz -o "demolab-$version.tar.gz" HEAD demolab/
+          git archive --format=tar.gz --prefix=demolab/ -o "demolab-$version.tar.gz" HEAD -- \
+            AGENTS.md CHANGELOG.md LICENSE README.md UPDATE.md VERSION design docs publishing templates tools
           sha256sum "demolab-$version.tar.gz" > "demolab-$version.tar.gz.sha256"
           mkdir smoke
           tar -xzf "demolab-$version.tar.gz" -C smoke
