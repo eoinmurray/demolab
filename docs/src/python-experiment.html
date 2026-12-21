@@ -1,0 +1,15 @@
+<section class="next">
+<h2>Equal rates, different timing</h2>
+<article class="story">
+<p>Twenty cells fire at 50 Hz each. Can you tell from that number whether they fire together?</p>
+<p>Suppose you saved only the average firing rate. You could draw a bar chart, but you’d have to repeat the experiment to see which spikes arrived together. Save the spike times and you can ask both questions of the same recording.</p>
+<h3>Decide what to record</h3>
+<p>In the <a href="/python-experiment/">worked tutorial</a>, each cell fires ten times in 200 milliseconds. The example uses deliberately constructed spike times. The <a href="/python-experiment/#compute">compute step</a> saves the time and cell identity of every spike, along with the settings that produced the recording.</p>
+<h3>Ask a second question</h3>
+<p>How many spikes fall in the busiest millisecond? The <a href="/python-experiment/#analyse">analysis step</a> counts spikes in consecutive one-millisecond intervals. When all the cells fire together, the busiest interval contains 20 spikes. When the spikes are evenly staggered, it contains just one. The mean rate per cell is identical.</p>
+<p>Try changing the interval to two milliseconds. You only need to repeat the analysis and update the figure. If you want to compare the two results later, archive the original recording and analysis before replacing them.</p>
+<h3>Draw the comparison</h3>
+<p>The <a href="/python-experiment/#plot">plotting step</a> reads the saved results. If a label is too small, edit <code>figures.py</code> and redraw the plot. The recording and measurements stay intact.</p>
+<p>See the <a href="/python-experiment/#layout">example project layout</a> or read the <a href="/python-experiment.txt">full template guide</a>.</p>
+</article>
+</section>

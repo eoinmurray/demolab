@@ -1,13 +1,15 @@
 # Demolab changelog
 
-## 8.0.0 — Unreleased
+## 8.0.0 — 2026-12-21
 
 1. Build, develop and preview publications and documentation with Python and Jinja2. Existing Astro homepages need an explicit migration. Replace legacy publishing workflows before upgrading.
 2. Install and update verified releases in an ignored project-local directory and publish agent instructions on the documentation site.
 3. Document how to upgrade selected template instances while preserving project content and customisations.
 4. Add a portable HTML blog template, worked example and catalogue support for medium-length posts.
 5. Make experiment recording, analysis, archiving and tests runnable with the Python standard library alone.
-6. Move platform sources to the repository root. Release archives retain their `demolab/` directory and managed installs still use `.demolab/`.
+6. Introduce a seven-template illustrated gallery, a Python experiment planning guide and copyable prompts for setup, creation and revision. Make compatible setup optional on template pages.
+7. Move platform sources to the repository root. Release archives retain their `demolab/` directory and managed installs still use `.demolab/`.
+8. Stack slides vertically with one screen per slide. Keep arrow controls, the counter and slide links in sync with scrolling. Wait for fonts and opening figures before revealing the deck.
 
 ## 7.2.1 — 2026-12-19
 

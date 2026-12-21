@@ -1,73 +1,100 @@
-{
-  "For computational experiments": [
-    {
-      "name": "python-experiment",
-      "slug": "python-experiment",
-      "title": "Python experiment",
-      "description": "A workflow that separates simulation, analysis and plotting.",
-      "when": "Compare different analyses of the same recordings without rerunning the simulation.",
-      "prompt": "Use Demolab’s Python experiment template to plan a comparison of spike timing at equal firing rates. Separate the simulation, analysis and plots. Show me the proposed measurements and tests before running anything.",
-      "image": "/python-experiment/assets/figures/timing.svg",
-      "alt": "Spike timing patterns from the worked Python experiment."
-    },
-    {
-      "name": "matplotlib-figures",
-      "slug": "matplotlib",
-      "title": "Matplotlib figures",
-      "description": "Twelve plot recipes for scientific reports and presentations.",
-      "when": "Keep labels, line weights and panel sizes consistent across a series of plots.",
-      "prompt": "Use Demolab’s Matplotlib gallery to choose a plot for my analysed data. Copy the recipe into my report, preserve the units and uncertainty, and check the labels at the final display size. Ask if a measurement is missing.",
-      "image": "/matplotlib/assets/figures/heatmap.png",
-      "alt": "A heatmap from the Matplotlib plot gallery."
-    }
-  ],
-  "For reports": [
-    {
-      "name": "html-slides",
-      "slug": "slides",
-      "title": "Presentation slides",
-      "description": "A fixed layout that scales with the screen and keeps plots and captions aligned.",
-      "when": "Present results in a live talk where the audience needs to compare figures side by side.",
-      "prompt": "Use Demolab’s slides template to turn my report into a ten-minute talk. Give each slide a clear point, keep the original figure labels and units, and check that the deck is readable on a laptop.",
-      "alt": "Four scientific panels arranged on a single presentation slide."
-    },
-    {
-      "name": "html-blog",
-      "slug": "blog",
-      "title": "Blog post",
-      "description": "A short essay with a lead, unnumbered headings and room for a figure.",
-      "when": "Explain one idea that needs more context than a slide and less detail than a full article.",
-      "prompt": "Use Demolab’s blog template to turn my notes into a post about one idea. Open with a concrete example, explain the evidence in plain language and close with what remains uncertain. Link the sources and check the post offline.",
-      "alt": "A guide to writing a scientific blog post using two spike patterns."
-    },
-    {
-      "name": "html-article",
-      "slug": "article",
-      "title": "Scientific article",
-      "description": "A scrolling report with linked sections, equations, figures and references.",
-      "when": "Let readers move between methods, results and references at their own pace.",
-      "prompt": "Use Demolab’s article template to turn my notes and verified results into a scientific report. Explain the question, methods and findings. Flag missing evidence, keep my sources intact and check the exported article offline.",
-      "alt": "Article example with a title, author details and linked contents."
-    },
-    {
-      "name": "html-animation",
-      "slug": "animation",
-      "title": "Animation",
-      "description": "A slide deck with diagrams that readers can pause, replay and explore frame by frame.",
-      "when": "Show how a process unfolds when a still figure would hide the timing or sequence of events.",
-      "prompt": "Adapt Demolab’s animation example into a short lesson on how a travelling wave arises from local oscillations. Explain each step, label illustrative values and check that replay and reduced motion both work.",
-      "alt": "A frame from the lesson on travelling waves."
-    }
-  ],
-  "For sharing": [
-    {
-      "name": "html-homepage",
-      "slug": "homepage",
-      "title": "Research homepage",
-      "description": "A personal research site with a short profile and a catalogue of selected reports.",
-      "when": "Give readers one place to find your latest reports and browse earlier work.",
-      "prompt": "Use Demolab’s homepage template to build a research portfolio. Ask me for my profile and which reports to include. Preserve any existing homepage and show me a local preview. Leave publication to me.",
-      "alt": "Example portfolio for fictional researcher Mira Chen."
-    }
-  ]
-}
+[
+  {
+    "name": "python-experiment",
+    "slug": "python-experiment",
+    "title": "Python experiment",
+    "description": "Separate recording, analysis and plotting so you can change a measurement without repeating the simulation.",
+    "prompt": "Use Demolab to plan my Python experiment. Ask for my research question, then propose measurements, analysis, plots and tests. Stop at the plan. Do not run anything.",
+    "image": null,
+    "label": "Python experiment",
+    "summary": "Plan what to record, what to measure and what to plot."
+  },
+  {
+    "name": "matplotlib-figures",
+    "slug": "matplotlib",
+    "anchor": "#slide-7",
+    "title": "Matplotlib figures",
+    "description": "Explore twelve plot recipes with Python source and downloads.",
+    "prompt": "Use Demolab’s Matplotlib gallery to choose a plot for my analysed data. Copy the recipe into my report, preserve the units and uncertainty, and check the labels at the final display size. Ask if a measurement is missing.",
+    "image": "/matplotlib/assets/figures/heatmap.png",
+    "alt": "A heatmap from the Matplotlib plot gallery.",
+    "label": "Matplotlib figures",
+    "summary": "Choose from twelve Python recipes.",
+    "input": "analysed data",
+    "caption": "Heatmap with a colour scale",
+    "preview": "gallery",
+    "revision": "Check that the colour scale names the measured quantity and its units."
+  },
+  {
+    "name": "html-slides",
+    "slug": "slides",
+    "anchor": "#slide-4",
+    "title": "Presentation slides",
+    "description": "Keep figures and captions together at any screen size.",
+    "prompt": "Use Demolab to turn my report into a ten-minute slide deck. Ask for the report if missing. Preserve values, units and sources. Show a local preview.",
+    "alt": "Four scientific panels arranged on a single presentation slide.",
+    "label": "Slides",
+    "summary": "Build a talk around your results.",
+    "input": "your report",
+    "caption": "Four annotated panels",
+    "preview": "deck",
+    "revision": "Enlarge the axis labels on the first plot. Keep the values and units unchanged."
+  },
+  {
+    "name": "html-article",
+    "slug": "article",
+    "title": "Scientific article",
+    "description": "Present methods, equations and references in a linked report.",
+    "prompt": "Use Demolab’s article template to turn my notes and verified results into a scientific report. Explain the question, methods and findings. Flag missing evidence, keep my sources intact and check the exported article offline.",
+    "alt": "Article example with a title, author details and linked contents.",
+    "label": "Scientific article",
+    "summary": "Connect methods, figures and references.",
+    "input": "your notes",
+    "caption": "Linked article contents",
+    "preview": "article",
+    "revision": "Link each result to the figure that supports it. Flag any missing references."
+  },
+  {
+    "name": "html-animation",
+    "slug": "animation",
+    "anchor": "#slide-8",
+    "title": "Animation",
+    "description": "Step through a moving diagram or replay it in a slide deck.",
+    "prompt": "Use Demolab to animate a process from my report in a slide deck. Ask for missing source material. Check replay and reduced motion and show a local preview.",
+    "alt": "A frame from the lesson on travelling waves.",
+    "label": "Animation",
+    "summary": "Replay a process one frame at a time.",
+    "input": "a process",
+    "caption": "Travelling wave",
+    "preview": "animation",
+    "revision": "Add a still frame for readers who prefer reduced motion."
+  },
+  {
+    "name": "html-blog",
+    "slug": "blog",
+    "title": "Blog post",
+    "description": "Explain one idea in a short essay with a figure.",
+    "prompt": "Use Demolab’s blog template to turn my notes into a post about one idea. Open with a concrete example, explain the evidence in plain language and close with what remains uncertain. Link the sources and check the post offline.",
+    "alt": "A guide to writing a scientific blog post using two spike patterns.",
+    "label": "Blog post",
+    "summary": "Explain one idea in a short essay.",
+    "input": "one finding",
+    "caption": "Two patterns of spike timing",
+    "preview": "post",
+    "revision": "Explain the first figure in plain language. Keep the original caveats."
+  },
+  {
+    "name": "html-homepage",
+    "slug": "homepage",
+    "title": "Research homepage",
+    "description": "Collect selected reports on a personal research site.",
+    "prompt": "Use Demolab’s homepage template to build a research portfolio. Ask me for my profile and which reports to include. Preserve any existing homepage and show me a local preview. Leave publication to me.",
+    "alt": "Example portfolio for fictional researcher Mira Chen.",
+    "label": "Homepage",
+    "summary": "Publish a selection of your work.",
+    "input": "your publications",
+    "caption": "Mira Chen’s research portfolio",
+    "preview": "homepage",
+    "revision": "Put the most recent report first and show me the revised page locally."
+  }
+]

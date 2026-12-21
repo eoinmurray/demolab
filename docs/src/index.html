@@ -1,68 +1,66 @@
 {% extends "layout.html" %}
 {% block content %}
-  <header>
-    <div>
-      <h1>Demolab</h1>
-      <p>Opinionated templates for coding agents to copy and adapt for scientific work.</p>
+<header class="hero">
+  <div>
+    <h1>From a Python plot<br>to a scientific paper</h1>
+    <p class="lead">Turn results into figures, talks and articles with your coding agent and the Python tools you already use.</p>
+  </div>
+  <figure>
+    {% include "art/trace.svg" %}
+    <figcaption>Synthetic firing rates, offset by 5 ms.</figcaption>
+  </figure>
+</header>
+<section class="start" id="start">
+  <div>
+    <h2>Get started</h2>
+    <p>Open your project and paste each prompt into the same agent conversation.</p>
+    <p class="hint" id="note">Already using Demolab 8? Go to Create.</p>
+  </div>
+  <div class="control">
+    <div class="tabs" hidden>
+      <button aria-pressed="true" data-note="Already using Demolab 8? Go to Create.">1. Install</button>
+      <button aria-pressed="false" data-note="Point your agent to a report with a plot, or try the example below.">2. Create</button>
+      <button aria-pressed="false" data-note="Check that the labels fit and the measurements still match your report.">3. Refine</button>
     </div>
-    <svg class="wave" viewBox="0 0 360 120" aria-hidden="true">
-      <defs>
-        <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
-          <path d="M0 20V0H20" stroke="var(--rule)" fill="none" />
-        </pattern>
-      </defs>
-      <rect width="360" height="120" fill="url(#grid)" />
-      <polyline points="{{ wave }}" fill="none" stroke="var(--red)" stroke-width="2" />
-    </svg>
-  </header>
-  <section class="start" aria-label="Get started">
-    {{ prompt("Getting started", "Install Demolab in this project using https://demolab.eoinmurray.info/AGENTS.md") }}
-    <p>To update later, ask your agent to “Update Demolab.”</p>
-    <a class="browse meta" href="#templates">Browse the templates ↓</a>
-  </section>
-  <div id="templates">
-    {% for heading, cards in groups.items() %}
-    <section>
-      <h2>{{ heading }}</h2>
-      {% for card in cards %}
-      <article id="{{ card.name }}" aria-labelledby="{{ card.slug }}-title">
-        <a class="overview" href="/templates/{{ card.slug }}/" aria-labelledby="{{ card.slug }}-title">
-          <div>
-            <h3 id="{{ card.slug }}-title">{{ card.title }} <span aria-hidden="true">→</span></h3>
-            <p>{{ card.description }}</p>
-          </div>
-          <img src="{{ card.image }}" alt="" loading="lazy">
-        </a>
-      </article>
-      {% endfor %}
-    </section>
+    <div class="prompt">{{ setup }}</div>
+    <div class="prompt">{{ slides.prompt }}</div>
+    <div class="prompt">{{ slides.revision }} Show me the revised slide.</div>
+    {{ actions("#setup", "Requirements") }}
+  </div>
+</section>
+<section id="templates">
+  <h2>Templates</h2>
+  <div class="grid">
+    {% for card in cards %}
+    <a class="card" id="{{ card.name }}" href="/templates/{{ card.slug }}/">
+      {% include "art/" ~ card.slug ~ ".svg" %}
+      <h3>{{ card.label }}</h3>
+      <p>{{ card.summary }}</p>
+    </a>
     {% endfor %}
   </div>
-{% endblock %}
-{% block styles %}
-  header { display:flex; align-items:center; gap:1.3rem; justify-content:space-between; margin:clamp(2.5rem, 6vw, 4rem) 0 2rem }
-  h1 { font-size:clamp(3rem, 7vw, 4.5rem); line-height:1; letter-spacing:-.04em }
-  header p { margin-top:.8rem; font-size:1.28rem; line-height:1.35; max-width:27rem; text-wrap:balance }
-  .wave { width:35%; flex:none }
-  .browse { display:inline-block; margin-top:1rem; color:var(--red); font-size:.9rem }
-  #templates { scroll-margin-top:1rem }
-  #templates h2 { text-wrap:balance }
-  article { padding:1.35rem 0; border-top:1px solid var(--rule); break-inside:avoid }
-  .overview { color:var(--ink); text-decoration:none; display:grid; grid-template-columns:1fr 28%; gap:2rem; align-items:center }
-  article h3 { font-size:1.35rem; letter-spacing:-.02em }
-  .overview p { margin-top:.35rem; line-height:1.45; color:var(--muted); max-width:32rem }
-  .overview span, .overview:hover h3 { color:var(--red) }
-  .overview img { width:100%; aspect-ratio:1.6; object-fit:contain; border:1px solid var(--rule) }
-  .overview:hover img { border-color:var(--red) }
-  @media (max-width:760px) {
-    .wave { display:none }
-    header p { font-size:1.12rem }
-    .overview { gap:1rem }
-    article p { font-size:.95rem }
-  }
-  @media (max-width:520px) {
-    .overview { grid-template-columns:1fr }
-    .overview img { display:none }
-  }
-  @media print { .browse { display:none } }
+</section>
+<section class="end" id="setup">
+  <h2>Guides and setup</h2>
+  <div>
+    <details id="requirements">
+      <summary>Setup and updates</summary>
+      <p>Check the <a href="{{ repo }}/releases/latest">latest stable release</a>. If it’s earlier than 8.0.0, wait for version 8 before installing. The blog template and Python publishing workflow require version 8. You can browse all examples without installing.</p>
+      <p>Setup needs Git, uv and network access. The <a href="/AGENTS.md">agent instructions</a> install Demolab in an ignored <code>.demolab/</code> folder and may change <code>.gitignore</code>, <code>AGENTS.md</code> and <code>demolab.yaml</code>. Review the changes before committing.</p>
+      <p>To update later, ask your agent to “Update Demolab.” Existing reports keep their own styles and assets. See the <a href="{{ repo }}/blob/main/UPDATE.md">upgrade guide</a> before changing major versions.</p>
+    </details>
+    <details>
+      <summary>From analysis to publication</summary>
+      <p>We chose Python because it’s already central to machine learning and computational neuroscience. In the <a href="/templates/python-experiment/">spike timing tutorial</a>, you can change how you count spikes without repeating the recording.</p>
+      <p>Use a <a href="/matplotlib/">Matplotlib recipe</a> to redraw a training curve for slides without retraining the model. Keep the saved analysis with each figure. Readers can open exported reports offline without Python.</p>
+      <p>Preview a <a href="/templates/homepage/">research homepage</a> locally and select the reports to publish. Drafts can stay in your project.</p>
+    </details>
+    <details class="control" id="example">
+      <summary>Try a presentation without research data</summary>
+      <p>After setup, use this prompt for step 2.</p>
+      <div class="prompt">Use Demolab to make three slides about a model’s training loss. Use invented values labelled illustrative on every slide. Include a labelled plot. Use no project data, run no training and show a local preview.</div>
+      {{ actions() }}
+    </details>
+  </div>
+</section>
 {% endblock %}

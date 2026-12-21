@@ -2,7 +2,6 @@
 
 import argparse
 import json
-import math
 import shutil
 import sys
 import tempfile
@@ -22,13 +21,6 @@ from homepage import render_homepage
 from serve import Site, develop, serve
 
 
-def wave():
-    for x in range(361):
-        offset = (x - 180) / 60
-        y = 60 - 51 * math.exp(-offset**2 / 2) * math.cos(7 * offset)
-        yield f"{x},{y:.2f}"
-
-
 def generate(out, live=False):
     version = (ROOT / "VERSION").read_text().strip()
     tokens = json.loads((ROOT / "design/tokens.json").read_text())
@@ -43,32 +35,31 @@ def generate(out, live=False):
     for name in ("base.css", "favicon.svg"):
         shutil.copyfile(assets / name, out / "design" / name)
 
-    groups = json.loads((DOCS / "src/cards.json").read_text())
+    cards = json.loads((DOCS / "src/cards.json").read_text())
     reports = {}
-    for cards in groups.values():
-        for card in cards:
-            slug = card["slug"]
-            source = TEMPLATES / card["name"]
-            card.setdefault("image", f"/previews/{slug}.png")
-            shutil.copyfile(source / "README.md", out / f"{slug}.txt")
-            detail = out / "templates" / slug
-            detail.mkdir(parents=True)
-            page = env.get_template("detail.html").render(
-                card=card, title=card["title"] + " · Demolab", description=card["description"])
-            (detail / "index.html").write_text(page)
-            if source != HOME:
-                example = source / "example"
-                if (example / "report").is_dir():
-                    example /= "report"
-                if live:
-                    reports[slug] = example
-                else:
-                    export_report(example, out / slug)
+    for card in cards:
+        slug = card["slug"]
+        source = TEMPLATES / card["name"]
+        card.setdefault("image", f"/previews/{slug}.png")
+        shutil.copyfile(source / "README.md", out / f"{slug}.txt")
+        detail = out / "templates" / slug
+        detail.mkdir(parents=True)
+        page = env.get_template("detail.html").render(
+            card=card, title=card["title"] + " · Demolab", description=card["description"])
+        (detail / "index.html").write_text(page)
+        if source != HOME:
+            example = source / "example"
+            if (example / "report").is_dir():
+                example /= "report"
+            if live:
+                reports[slug] = example
+            else:
+                export_report(example, out / slug)
 
     page = env.get_template("index.html").render(
-        title="Demolab · Scientific templates for coding agents",
+        title="Demolab · Scientific workflows for coding agents",
         description="Browse scientific templates, preview real examples and copy prompts for your coding agent.",
-        groups=groups, wave=" ".join(wave()))
+        cards=cards, slides=next(c for c in cards if c["slug"] == "slides"))
     (out / "index.html").write_text(page)
     example = HOME / "example"
     catalogue = json.loads((example / "catalogue.json").read_text())

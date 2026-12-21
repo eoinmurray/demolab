@@ -1,38 +1,50 @@
 {% extends "layout.html" %}
 {% block content %}
-  <header>
-    <a class="meta" href="/#templates">← All templates</a>
-    <h1>{{card.title}}</h1>
-    <p class="lead">{{card.description}}</p>
-  </header>
-  <section>
+<header class="intro">
+  <h1>{{ card.title }}</h1>
+  <p>{{ card.description }}</p>
+</header>
+{% if card.image %}
+  {% set preview = "/" ~ card.slug ~ "/" ~ card.get("anchor", "") %}
+  <div class="spread">
+    <aside>
+      <h2>Start with {{ card.input }}</h2>
+      <p>Give your coding agent {{ "the report" if card.slug == "slides" else card.input }} and this prompt.</p>
+      {{ task(card) }}
+    </aside>
+    <figure>
+      <a href="{{ preview }}"><img src="{{ card.image }}" alt="{{ card.alt }}"></a>
+      <div class="row">
+        <figcaption>{{ card.caption }}</figcaption>
+        <a class="ui" href="{{ preview }}">Open {{ card.preview }} ↗</a>
+      </div>
+    </figure>
+  </div>
+  <section class="next">
+    <h2>After the first draft</h2>
     <div>
-      <h2>When to use it</h2>
-      <p>{{card.when}}</p>
-      {{ prompt("Agent prompt", card.prompt) }}
-      <a class="guide meta" href="/{{ card.slug }}.txt">Read the template guide</a>
+      <p>Try a follow-up in the same conversation.</p>
+      <blockquote>“{{ card.revision }}”</blockquote>
+      <a href="/{{ card.slug }}.txt">Read the {{ card.label if card.slug == "matplotlib" else card.label | lower }} guide</a>
     </div>
-    <a class="preview" href="/{{ card.slug }}/">
-      <img src="{{ card.image }}" alt="{{ card.alt }}">
-      <span class="meta">Open preview →</span>
-    </a>
   </section>
+{% else %}
+  <section class="start">
+    <div>
+      <h2>Plan your experiment</h2>
+      <p>Give your coding agent the question you want to answer.</p>
+    </div>
+    {{ task(card) }}
+  </section>
+  {% include "python-experiment.html" %}
+{% endif %}
 {% endblock %}
-{% block styles %}
-  header { margin:2rem 0; padding-bottom:1.6rem; border-bottom:1px solid var(--rule) }
-  h1 { font-size:clamp(2rem,5vw,3rem); margin:.6rem 0; letter-spacing:-.03em }
-  section { display:grid; grid-template-columns:1fr 1.15fr; align-items:start; gap:clamp(1.5rem,4vw,3rem) }
-  h2 { font-size:1.4rem; margin-bottom:.5rem }
-  section p { margin-bottom:1.3rem; line-height:1.45 }
-  .guide { display:inline-block; margin-top:1rem; color:var(--red) }
-  .preview { display:grid; justify-items:center; gap:1rem; text-decoration:none }
-  img { width:100%; aspect-ratio:1.6; object-fit:contain; border:1px solid var(--rule) }
-  .preview span { background:var(--red); color:var(--paper); padding:.55rem 1.25rem; border-radius:2rem; font-weight:bold; font-size:.9rem }
-  .preview:is(:hover,:focus-visible) span { background:var(--blue) }
-  .preview:is(:hover,:focus-visible) img { border-color:var(--blue) }
-  @media (max-width:760px) {
-    section { grid-template-columns:1fr }
-    .preview { grid-row:1 }
-    header { margin:1.3rem 0 }
-  }
-{% endblock %}
+
+{% macro task(card) %}
+<div class="control">
+  <label hidden><input type="checkbox" autocomplete="off">Include setup if needed</label>
+  <div class="prompt"><span hidden>{{ setup }}
+</span>{{ card.prompt }}</div>
+  {{ actions("/#setup", "Requires Demolab 8") }}
+</div>
+{% endmacro %}

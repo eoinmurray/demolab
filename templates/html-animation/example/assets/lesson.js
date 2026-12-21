@@ -303,13 +303,13 @@
     };
     function enter() {
       pause();
-      if (slide.hidden) return;
+      if (!slide.classList.contains('is-active')) return;
       animation.seek(motion.matches ? duration : 0);
       paint();
       if (!motion.matches) play();
       else action('Replay');
     }
-    new MutationObserver(enter).observe(slide,{attributes:true,attributeFilter:['hidden']});
+    new MutationObserver(enter).observe(slide,{attributes:true,attributeFilter:['class']});
     motion.addEventListener('change',enter);
     document.fonts.ready.then(enter);
     window.addEventListener('beforeprint',() => draw(ctx,scene,1));

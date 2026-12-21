@@ -26,7 +26,7 @@ uv run --locked --project publishing docs/generate.py dev
    served at the root of a static HTTP site.
 5. Run `uv run --locked --project publishing docs/generate.py build` to rebuild without tests, then
    `uv run --locked --project publishing docs/generate.py preview --port 3010` to inspect that build.
-6. The groups, routes and prompts live in `src/cards.json`. The build copies each guide from `templates/*/README.md`.
+6. The gallery order, routes and prompts live in `src/cards.json`. The build copies each guide from `templates/*/README.md`.
    The compatibility command `tools/serve_examples.py` starts the same server.
 
 ## Maintaining the guides
@@ -45,12 +45,29 @@ uv run --locked --project publishing docs/generate.py dev
 
 ## Maintaining the project homepage
 
-1. Edit the starter prompt in `src/index.html` and template prompts in
-   `src/cards.json`. Keep commands and code samples in the linked guides.
-2. The experiment and plot previews use the exported figures directly.
+1. Edit the shared installation guard in `src/layout.html` and template tasks in
+   `src/cards.json`. The homepage reuses the slides task between installation
+   and revision. Keep invented values confined to the optional example.
+   The [Python starter guide](http://localhost:3009/templates/python-experiment/)
+   uses `src/python-experiment.html` and links to the worked tutorial.
+2. The plot preview uses an exported figure directly.
    The remaining previews are screenshots in `public/previews/`. Refresh them
    after visible changes to the examples. Use a 1080 × 675 browser viewport
    at normal zoom, with reduced motion enabled and fonts loaded.
 3. Capture the top of the homepage, blog and article examples. For slides, capture
    the four-panel comparison. For animation, use the travelling wave scene.
    Check the resulting previews for code samples and update their descriptions.
+4. Before publishing, check the [stable archive](https://github.com/eoinmurray/demolab/releases/latest)
+   in a disposable Git project. Version 7.2.1 lacks the blog template and
+   needs an Astro build that the current installer cannot verify. Keep the
+   version check in setup prompts. Exercise fresh and existing projects,
+   missing inputs, local preview and revision without publishing or running experiments.
+5. Keep docs styles in `public/docs.css` and prompt behaviour in `public/prompts.js`.
+   Every gallery entry uses an inline `src/art/<slug>.svg`. The hero illustrates the
+   first 60 ms of the Matplotlib series recipe with a second trace delayed by 5 ms.
+   Keep the preview anchors in `cards.json` aligned with the example slides.
+6. Review at 390 × 844, 1280 × 800 and intermediate widths. Check all seven
+   illustrated links, six previews and the Python tutorial. Test keyboard focus,
+   step selection and copying the optional example. Setup starts unchecked on
+   template pages. Compare clipboard text with the visible prompt before and
+   after enabling setup, then deny clipboard access and check manual selection.

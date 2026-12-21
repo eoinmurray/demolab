@@ -24,23 +24,25 @@ uv run --no-project tools/create_report.py --target html-slides --out X
    blocks. Other slides start 48 px from the top. Use a
    34 px bold mixed-case heading aligned with the left edge of the content,
    followed by 24 px of space or 6 px before a subtitle. On screen,
-   the deck measures the active slide after navigation and font loading. It adjusts
+   the deck measures each slide on startup and after font loading. It adjusts
    type in half-pixel steps and wraps prose within the available space. The size
    limits below are in canvas pixels. Print retains separate sizes. Split content
    that still overflows at the minimum size.
-4. Previous/Next buttons, Left/Right keys and contents links navigate. The white
+4. Slides stack vertically, one viewport each. Scroll or swipe to snap to a slide.
+   Previous/Next buttons, Left/Right keys and contents links move to the same positions. The white
    bars reserve at least 56 pixels each. The top bar has a muted navigation hint,
    centred serif “Slide X/Y” counter and unboxed arrow controls with 44 px minimum targets. Small screens use
-   compact controls. Wheel scrolling does not change slides.
+   compact controls.
 5. The URL fragment preserves position, for example `#slide-5`. Refreshing restores
    that slide; navigation replaces the history entry. Malformed fragments open
    slide 1, and excessive slide numbers are limited to the last slide.
 6. The Demolab version is pinned in the report snapshot and shown at bottom right.
    Use the [shared tools](../../tools/README.md) to create, refresh, validate and export.
    Check the actual desktop/mobile layout, keyboard navigation and print output.
-7. Keep the font preloads in the document head. The deck prepares figures on
-   adjacent slides and waits up to two seconds for the destination's fonts and
-   images before switching slides. For the [preview and export tools](../../tools/README.md#report-figures),
+7. Keep the font preloads in the document head. On opening a deck, the browser
+   waits up to two seconds for fonts, text fitting and the opening slide's images
+   before showing the slides and controls together. The deck prepares figures on
+   the current and adjacent slides as you navigate. For the [preview and export tools](../../tools/README.md#report-figures),
    save matching PNGs at least 2560 pixels wide alongside
    dense SVGs to enable smaller previews. For direct local HTML reading, add
    `loading="lazy" decoding="async"` to figure images as in the example.

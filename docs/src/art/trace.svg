@@ -1,0 +1,27 @@
+<svg class="trace" role="img" aria-label="Two synthetic firing rate traces separated by five milliseconds" viewBox="0 0 510 278" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g font-size="15" fill="#66655f">
+<text x="42" y="21">Rate (Hz)</text>
+<path d="M42 230H492" stroke="#bcbab5"/>
+<text x="29" y="235" text-anchor="end">0</text>
+<path d="M42 173H492" stroke="#e7e5df"/>
+<text x="29" y="178" text-anchor="end">15</text>
+<path d="M42 116H492" stroke="#e7e5df"/>
+<text x="29" y="121" text-anchor="end">30</text>
+<path d="M42 59H492" stroke="#e7e5df"/>
+<text x="29" y="64" text-anchor="end">45</text>
+<text x="42" y="251" text-anchor="middle">0</text>
+<text x="117" y="251" text-anchor="middle">10</text>
+<text x="192" y="251" text-anchor="middle">20</text>
+<text x="267" y="251" text-anchor="middle">30</text>
+<text x="342" y="251" text-anchor="middle">40</text>
+<text x="417" y="251" text-anchor="middle">50</text>
+<text x="492" y="251" text-anchor="middle">60</text>
+<text x="267" y="275" text-anchor="middle">Time (ms)</text>
+</g>
+<path d="M42 59.000 L49.5 60.791 L57 66.051 L64.5 74.449 L72 85.458 L79.5 98.386 L87 112.421 L94.5 126.681 L102 140.269 L109.5 152.333 L117 162.114 L124.5 168.997 L132 172.551 L139.5 172.551 L147 168.997 L154.5 162.114 L162 152.333 L169.5 140.269 L177 126.681 L184.5 112.421 L192 98.386 L199.5 85.458 L207 74.449 L214.5 66.051 L222 60.791 L229.5 59.000 L237 60.791 L244.5 66.051 L252 74.449 L259.5 85.458 L267 98.386 L274.5 112.421 L282 126.681 L289.5 140.269 L297 152.333 L304.5 162.114 L312 168.997 L319.5 172.551 L327 172.551 L334.5 168.997 L342 162.114 L349.5 152.333 L357 140.269 L364.5 126.681 L372 112.421 L379.5 98.386 L387 85.458 L394.5 74.449 L402 66.051 L409.5 60.791 L417 59.000 L424.5 60.791 L432 66.051 L439.5 74.449 L447 85.458 L454.5 98.386 L462 112.421 L469.5 126.681 L477 140.269 L484.5 152.333 L492 162.114" stroke="#242523" stroke-width="2.1" stroke-linejoin="round"/>
+<path d="M42 98.386 L49.5 85.458 L57 74.449 L64.5 66.051 L72 60.791 L79.5 59.000 L87 60.791 L94.5 66.051 L102 74.449 L109.5 85.458 L117 98.386 L124.5 112.421 L132 126.681 L139.5 140.269 L147 152.333 L154.5 162.114 L162 168.997 L169.5 172.551 L177 172.551 L184.5 168.997 L192 162.114 L199.5 152.333 L207 140.269 L214.5 126.681 L222 112.421 L229.5 98.386 L237 85.458 L244.5 74.449 L252 66.051 L259.5 60.791 L267 59.000 L274.5 60.791 L282 66.051 L289.5 74.449 L297 85.458 L304.5 98.386 L312 112.421 L319.5 126.681 L327 140.269 L334.5 152.333 L342 162.114 L349.5 168.997 L357 172.551 L364.5 172.551 L372 168.997 L379.5 162.114 L387 152.333 L394.5 140.269 L402 126.681 L409.5 112.421 L417 98.386 L424.5 85.458 L432 74.449 L439.5 66.051 L447 60.791 L454.5 59.000 L462 60.791 L469.5 66.051 L477 74.449 L484.5 85.458 L492 98.386" stroke="#a52d40" stroke-dasharray="6 4" stroke-width="2.1" stroke-linejoin="round"/>
+<path d="M229.5 52V30M267 52V30M229.5 34H267" stroke="#a52d40"/>
+<circle cx="229.5" cy="59" r="4" fill="#242523"/>
+<circle cx="267" cy="59" r="4" fill="#a52d40"/>
+<text x="248" y="23" text-anchor="middle" fill="#a52d40" font-size="16" font-weight="bold">5 ms</text>
+</svg>

@@ -7,6 +7,7 @@ from guide_sources import PLOTS, TUTORIAL, refresh
 def main():
     for format in TARGETS:
         copy_assets(TEMPLATES_ROOT / TARGETS[format] / "example", format)
+    copy_assets(TEMPLATES_ROOT / "html-animation" / "example", "slides")
     copy_assets(PLOTS, "slides")
     copy_assets(TUTORIAL / "report", "article")
     refresh()
