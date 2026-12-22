@@ -149,9 +149,10 @@ body{background:var(--paper)}
   .panel-figure--note .panel-caption{font-size:var(--body-size,23px)}
   .slide .parameter-table{font-size:var(--body-size,18px)}
   .title-toc a{font-size:var(--body-size,28px)}
-  .slide :is(p,li,blockquote,.title-toc-label){text-wrap:pretty;overflow-wrap:anywhere}
-  .slide--title .lead{text-wrap:balance}
+  .slide :is(p,li,blockquote,.title-toc-label){overflow-wrap:anywhere}
 }
+.slide :is(p,li,blockquote,figcaption:where(:not(.visually-hidden)),.title-toc-label){text-wrap:pretty}
+.slide--title .lead,.slide .panel-caption p{text-wrap:balance}
 @media print{
   @page{size:landscape;margin:10mm}
   html,body{height:auto;overflow:visible;background:white}

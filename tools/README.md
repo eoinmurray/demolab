@@ -105,6 +105,21 @@ uv run --no-project tools/check_report.py DESTINATION --published
 3. Existing Astro/MDX consumers are legacy; do not migrate them implicitly. Keep
    legacy scientific runs immutable. Scientific data exports are explicit work.
 
+## Inspect paragraph edges
+
+1. Open a rendered article, post or deck. Run [check_rags.js](check_rags.js)
+   as a browser DevTools snippet after layout settles. Repeat at phone and
+   desktop widths and inspect print preview separately. Keep the snippet out
+   of report assets.
+2. The table links uneven paragraphs to their DOM elements. It flags single-word
+   endings, lines below 70% of the block width, neighbouring widths differing by
+   over 25 percentage points and three successive steps over four percentage
+   points in one direction. Width tests exclude the final line. For balanced
+   text the longest rendered line supplies the reference width.
+3. Treat these as editorial prompts. The check estimates word boundaries from
+   horizontal gaps in left-aligned prose. Review mixed maths, explicit breaks,
+   split columns and run-in headings by eye as the snippet skips those cases.
+
 ## Catalogue and hosting
 
 Use [Publishing](../publishing/README.md) and root `demolab.yaml` to select reports,

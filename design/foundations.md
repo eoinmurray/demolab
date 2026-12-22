@@ -16,6 +16,13 @@
 4. Navigation controls and metadata use IBM Plex Sans, including dates and bylines. The slide counter is the deliberate exception: centre it in the top bar in Computer Modern Roman, labelled “Slide X/Y”. The title-page contents are reading text and use the serif body font, with small sans-serif slide numbers. Metadata is upright, not italic or monospaced.
 5. Equations use Computer Modern mathematics, including mathematical expressions within plot labels.
 6. Code and technical identifiers use JetBrains Mono sparingly. Ordinary numbers and navigation labels are not code.
+7. For articles, blogs and slides, balance headings and use native pretty wrapping
+   for prose. Aim for roughly 60–75 characters on full lines where space allows.
+   Keep narrower slide columns within their layout guidance. Balance short slide
+   captions. Check for isolated final words and distracting gaps with the
+   [optional rag check](../tools/README.md#inspect-paragraph-edges). Rephrase
+   awkward lines where meaning permits. Avoid hard breaks and manual spacing in
+   responsive prose.
 
 ## Scientific content
 

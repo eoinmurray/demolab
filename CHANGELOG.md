@@ -1,5 +1,9 @@
 # Demolab changelog
 
+## 8.1.0 — Unreleased
+
+1. Improve native line wrapping in articles, blog posts and slides. Add an optional browser console check for uneven paragraph edges.
+
 ## 8.0.0 — 2026-12-21
 
 1. Build, develop and preview publications and documentation with Python and Jinja2. Existing Astro homepages need an explicit migration. Replace legacy publishing workflows before upgrading.
